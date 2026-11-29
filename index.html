@@ -666,37 +666,44 @@ async function copyText(text, fallbackEl) {
 /* ===== Âm thanh tổng hợp bằng Web Audio (không cần tệp, chạy cả khi mất mạng) =====
    Mỗi nhóm trò có một "giọng" riêng (SND_THEME): show = gameshow (trắc nghiệm, đúng/sai), card = lật thẻ (ghép cặp),
    letter = gõ chữ (trò chữ, điền khuyết), block = mộc cầm (sắp xếp, phân nhóm), arena = đấu trường (chơi theo đội), calm = công cụ. */
-let AC = null, SND_THEME = 'show';
-function acx() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
-function tn(f, d, type = 'triangle', v = .16, at = 0, f2 = 0) {
+let AC = null, SND_OUT = null, SND_THEME = 'show';
+// Đường ra chung: khuếch đại + nén để tiếng to, rõ trên loa lớp học mà không rè
+function acx() {
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const cp = AC.createDynamicsCompressor(); cp.threshold.value = -18; cp.knee.value = 12; cp.ratio.value = 4; const g = AC.createGain(); g.gain.value = 2.2; cp.connect(g).connect(AC.destination); SND_OUT = cp; }
+  if (AC.state === 'suspended') AC.resume(); return AC;
+}
+// Một nốt nhạc tròn tiếng: âm gốc + bồi âm quãng tám nhẹ (kiểu chuông, mộc cầm), không trượt cao độ
+function tn(f, d, type = 'sine', v = .16, at = 0, f2 = 0) {
   const a = acx(), t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .03);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(SND_OUT); o.start(t); o.stop(t + d + .03);
+  if (type === 'sine' && !f2) { const o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v * .3, t + .01); g2.gain.exponentialRampToValueAtTime(.0001, t + d * .6); o2.connect(g2).connect(SND_OUT); o2.start(t); o2.stop(t + d + .03); }
 }
 function nz(d, v = .2, at = 0, hp = 800, lp = 0) {
   const a = acx(), t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * d)), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
   for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v;
   let node = s.connect(f); if (lp) { const l = a.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; node = node.connect(l); }
-  node.connect(g).connect(a.destination); s.start(t);
+  node.connect(g).connect(SND_OUT); s.start(t);
 }
 const tnSeq = (fs, type, v, step, len = 1.6) => fs.forEach((f, i) => f && tn(f, step * len, type, v, i * step));
 const clap = (d, n) => { for (let i = 0; i < n; i++) nz(.02 + Math.random() * .05, .1 + Math.random() * .2, Math.random() * d, 1200, 7000); };
+// Âm thanh tròn, ấm (sine/triangle), không trượt cao độ để không bị "éo éo"
 const SND = {
-  ok: { show: () => tnSeq([784, 1047], 'square', .07, .09, 2.5), card: () => tnSeq([1568, 2093, 2637], 'sine', .1, .05, 3), letter: () => { tn(988, .08, 'square', .07); tn(1319, .35, 'square', .07, .08); }, block: () => tnSeq([659, 988], 'sine', .2, .07, 2.5), arena: () => { tnSeq([523, 659, 784], 'sawtooth', .06, .06, 2); clap(.5, 20); }, calm: () => tn(880, .25, 'sine', .12) },
-  bad: { show: () => { tn(140, .45, 'sawtooth', .09); tn(147, .45, 'sawtooth', .07); }, card: () => { nz(.06, .2, 0, 1000); tn(330, .25, 'triangle', .12, .02, 200); }, letter: () => tn(180, .2, 'square', .08, 0, 120), block: () => { tn(220, .12, 'sine', .2); tn(165, .22, 'sine', .16, .1); }, arena: () => tn(420, .7, 'sawtooth', .05, 0, 150), calm: () => tn(260, .3, 'sine', .12, 0, 200) },
-  start: { show: () => tnSeq([392, 523, 659, 784, 1047], 'square', .06, .08, 1.8), card: () => tnSeq([1047, 1319, 1568, 2093], 'sine', .09, .07, 3), letter: () => { for (let i = 0; i < 6; i++) nz(.03, .25, i * .07, 2000, 6000); tn(2093, .5, 'sine', .1, .45); }, block: () => tnSeq([523, 587, 659, 784, 880, 1047], 'sine', .16, .06, 2.5), arena: () => { [0, .2, .4].forEach(a => { tn(80, .15, 'sine', .3, a); nz(.08, .2, a, 60, 400); }); tn(392, .2, 'sawtooth', .08, .6); tn(523, .6, 'sawtooth', .09, .8); }, calm: () => tn(1047, .5, 'sine', .08) },
-  win: { _: () => { tnSeq([523, 659, 784, 1047], 'triangle', .16, .12, 1.4); [523, 659, 784, 1047].forEach(f => tn(f, 1.1, 'triangle', .07, .5)); }, arena: () => { tnSeq([392, 523, 659, 784, 1047], 'sawtooth', .08, .11, 1.5); [523, 659, 784].forEach(f => tn(f, 1.2, 'sawtooth', .05, .55)); clap(2.2, 60); } },
-  cheer: () => { clap(2.5, 80); tnSeq([784, 988, 1175, 1568], 'triangle', .08, .1, 2); },
-  tick: () => { nz(.02, .35, 0, 2500); tn(1800, .03, 'square', .03); },
-  timeup: () => { tn(110, .6, 'sawtooth', .1); tn(116, .6, 'square', .06); },
-  pop: () => { nz(.06, .25, 0, 300, 4000); tn(520, .08, 'sine', .15, 0, 900); },
-  spin: () => { nz(.02, .3, 0, 2000); tn(300, .04, 'square', .04); },
-  flip: () => { nz(.05, .2, 0, 1500, 6000); tn(700, .06, 'sine', .06, 0, 1100); },
-  drop: () => { tn(160, .14, 'sine', .25, 0, 90); nz(.04, .12, 0, 200, 1200); },
-  type: () => nz(.025, .3, 0, 2500, 7000),
-  coin: () => { tn(988, .07, 'square', .06); tn(1319, .3, 'square', .06, .07); }
+  ok: { show: () => tnSeq([659, 988], 'sine', .32, .1, 3), card: () => tnSeq([1047, 1319, 1568], 'sine', .26, .07, 3.5), letter: () => tnSeq([784, 1175], 'sine', .3, .08, 4), block: () => tnSeq([523, 784], 'sine', .34, .09, 3.5), arena: () => { tnSeq([523, 659, 784], 'triangle', .26, .08, 3); clap(.6, 25); }, calm: () => tn(784, .4, 'sine', .28) },
+  bad: { show: () => { tn(196, .32, 'triangle', .34); tn(147, .45, 'triangle', .32, .16); }, card: () => { nz(.05, .25, 0, 800, 5000); tn(262, .3, 'triangle', .3, .04); }, letter: () => { tn(220, .14, 'triangle', .32); tn(175, .3, 'triangle', .3, .12); }, block: () => { tn(247, .2, 'sine', .36); tn(185, .35, 'sine', .34, .14); }, arena: () => { tn(196, .3, 'triangle', .3); tn(165, .5, 'triangle', .3, .2); }, calm: () => tn(220, .35, 'sine', .28) },
+  start: { show: () => tnSeq([392, 523, 659, 784], 'triangle', .26, .1, 2.2), card: () => tnSeq([784, 988, 1175, 1568], 'sine', .24, .08, 3.5), letter: () => { for (let i = 0; i < 5; i++) nz(.03, .3, i * .07, 1500, 6000); tn(1568, .6, 'sine', .22, .4); }, block: () => tnSeq([523, 587, 659, 784, 880, 1047], 'sine', .28, .07, 3), arena: () => { [0, .22, .44].forEach(a => { tn(98, .2, 'sine', .5, a); nz(.08, .25, a, 60, 500); }); tnSeq([392, 523, 659], 'triangle', .26, .12, 2.5); }, calm: () => tn(880, .6, 'sine', .22) },
+  win: { _: () => { tnSeq([523, 659, 784, 1047], 'triangle', .3, .13, 1.6); [523, 659, 784, 1047].forEach(f => tn(f, 1.3, 'sine', .14, .55)); }, arena: () => { tnSeq([392, 523, 659, 784, 1047], 'triangle', .28, .12, 1.6); [523, 659, 784].forEach(f => tn(f, 1.3, 'sine', .14, .6)); clap(2.2, 70); } },
+  cheer: () => { clap(2.5, 90); tnSeq([784, 988, 1175, 1568], 'sine', .2, .11, 2.5); },
+  tick: () => { nz(.025, .45, 0, 1800, 6000); tn(1200, .05, 'sine', .14); },
+  timeup: () => { tn(392, .25, 'triangle', .34); tn(330, .25, 'triangle', .34, .22); tn(262, .6, 'triangle', .34, .44); },
+  pop: () => { nz(.06, .35, 0, 300, 4000); tn(660, .12, 'sine', .3); },
+  spin: () => { nz(.025, .4, 0, 1500, 6000); tn(500, .05, 'sine', .12); },
+  flip: () => { nz(.05, .3, 0, 1200, 6000); tn(880, .08, 'sine', .16); },
+  drop: () => { tn(131, .2, 'sine', .45); nz(.04, .18, 0, 200, 1200); },
+  type: () => nz(.03, .4, 0, 2000, 7000),
+  coin: () => tnSeq([988, 1319], 'sine', .26, .07, 4)
 };
 function sfx(type) {
   if (!S.sound) return;
@@ -704,15 +711,15 @@ function sfx(type) {
 }
 // Nhạc nền theo từng nhóm trò: vòng hợp âm C – Am – F – G, nhịp và tiếng nhạc cụ khác nhau; tự dừng khi tạm dừng hay kết thúc
 const MUSIC = {
-  show: { bpm: 124, wave: 'square', v: .022, drum: true }, card: { bpm: 92, wave: 'sine', v: .03 }, letter: { bpm: 108, wave: 'triangle', v: .03 },
-  block: { bpm: 100, wave: 'sine', v: .035 }, arena: { bpm: 132, wave: 'sawtooth', v: .018, drum: true }
+  show: { bpm: 120, wave: 'triangle', v: .05, drum: true }, card: { bpm: 92, wave: 'sine', v: .06 }, letter: { bpm: 108, wave: 'triangle', v: .05 },
+  block: { bpm: 100, wave: 'sine', v: .065 }, arena: { bpm: 128, wave: 'triangle', v: .05, drum: true }
 };
 function startMusic(c) {
   const M = MUSIC[SND_THEME]; if (!M) return;
   const chords = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]], step = 60 / M.bpm / 2; let i = 0;
   const id = setInterval(() => {
     if (c.ended) return clearInterval(id); if (c.paused || !S.sound || !S.music || document.hidden) return;
-    try { const ch = chords[Math.floor(i / 8) % 4], k = i % 8; if (k % 4 === 0) tn(ch[0] / 2, step * 3, 'triangle', M.v * 1.6); tn(ch[[0, 1, 2, 3, 2, 1, 2, 3][k]], step * 1.3, M.wave, M.v); if (M.drum) { if (k % 4 === 0) tn(70, .12, 'sine', .08); if (k % 4 === 2) nz(.04, .03, 0, 5000); } } catch (e) { }
+    try { const ch = chords[Math.floor(i / 8) % 4], k = i % 8; if (k % 4 === 0) tn(ch[0] / 2, step * 3, 'triangle', M.v * 1.6); tn(ch[[0, 1, 2, 3, 2, 1, 2, 3][k]], step * 1.3, M.wave, M.v); if (M.drum) { if (k % 4 === 0) tn(65, .16, 'sine', .22); if (k % 4 === 2) nz(.04, .07, 0, 4000); } } catch (e) { }
     i++;
   }, step * 1000);
   c._clean.push(() => clearInterval(id));
@@ -2911,7 +2918,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1055';
+const BUILD = '2026.11.29-1100';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -5351,13 +5358,14 @@ const gtAnim = (ms, fn) => new Promise(res => { const t0 = performance.now(); co
 /* ---------- Âm thanh Web Audio ---------- */
 const GA = {
   ctx: null, on: true,
-  c() { if (!this.on) return null; try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; } catch (e) { return null; } },
+  // đường ra chung có khuếch đại + nén: to, rõ trên loa lớp mà không rè
+  c() { if (!this.on) return null; try { if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); const cp = this.ctx.createDynamicsCompressor(); cp.threshold.value = -18; cp.ratio.value = 4; const g = this.ctx.createGain(); g.gain.value = 2.2; cp.connect(g).connect(this.ctx.destination); this.out = cp; } if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; } catch (e) { return null; } },
   tone(f, d, type = 'sine', v = .2, at = 0, f2 = 0) {
     const c = this.c(); if (!c) return;
     const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + d + .02);
   },
   noise(d, v = .3, at = 0, hp = 800, lp = 0) {
     const c = this.c(); if (!c) return;
@@ -5366,11 +5374,11 @@ const GA = {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v;
     let node = s.connect(f); if (lp) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; node = node.connect(l); }
-    node.connect(g).connect(c.destination); s.start(t);
+    node.connect(g).connect(this.out); s.start(t);
   },
-  tick() { this.noise(.02, .45, 0, 2500); this.tone(2200, .015, 'square', .04); },
+  tick() { this.noise(.025, .55, 0, 1800, 6000); this.tone(1200, .04, 'sine', .14); },
   clack() { this.noise(.035, .5, 0, 500, 3500); this.tone(180, .045, 'square', .07); },
-  beep(f = 1400, d = .07) { this.tone(f, d, 'square', .1); },
+  beep(f = 1400, d = .07) { this.tone(f * .7, d, 'sine', .3); },
   whoosh() { this.noise(.45, .22, 0, 300, 2500); },
   start() { [0, .5, 1].forEach(a => this.tone(523, .18, 'square', .12, a)); this.tone(1046, .6, 'square', .14, 1.5); },
   drum(dur) { let t = 0, gap = .16; while (t < dur) { this.noise(.06, .2 + .3 * t / dur, t, 60, 500); this.tone(85, .07, 'sine', .25, t); t += gap; gap = Math.max(.045, gap * .93); } },
