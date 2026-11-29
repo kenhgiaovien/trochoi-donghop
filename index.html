@@ -373,6 +373,11 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .dgboard:fullscreen table.dgt td,.dgboard:fullscreen table.dgt th{padding:12px 14px}
 .dgboard:fullscreen h3{font-size:30px}
 .dgboard:fullscreen .small{font-size:16px}
+/* Sổ điểm TT 22 */
+.sdcard>summary{cursor:pointer;font-size:17px}
+.sdt .sdin{width:58px;padding:5px 4px;text-align:center;font-weight:700}
+.sdt select.sdin{width:66px}
+.sdt td,.sdt th{padding:4px 6px}
 /* Nhóm trò theo mô hình dạy học */
 .chip.mdchip{font-weight:800;border-color:var(--plum);color:var(--plum)}
 .chip.mdchip[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:#fff}
@@ -3093,7 +3098,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1135';
+const BUILD = '2026.11.29-1139';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -5078,6 +5083,104 @@ vScores = function () {
     h('p', { class: 'small muted' }, 'Mã kết quả có mã kiểm tra để phát hiện chỉnh sửa thông thường, nhưng không thay thế được hệ thống chấm trên máy chủ. Phù hợp luyện tập và kiểm tra thường xuyên.'));
   return v;
 };
+
+/* ===== Sổ điểm theo Thông tư 22/2021/TT-BGDĐT (THCS, THPT) =====
+   Điều 6: số lần đánh giá thường xuyên (ĐĐGtx) mỗi học kì theo số tiết/năm: đến 35 tiết: 2 · trên 35 đến 70 tiết: 3 · trên 70 tiết: 4.
+   Điều 7: mỗi học kì 01 lần đánh giá giữa kì (ĐĐGgk), 01 lần cuối kì (ĐĐGck).
+   Điều 9: ĐTBmhk = (TĐĐGtx + 2 × ĐĐGgk + 3 × ĐĐGck) / (Số ĐĐGtx + 5);  ĐTBmcn = (ĐTBmhkI + 2 × ĐTBmhkII) / 3.
+   Môn đánh giá bằng nhận xét: học kì Đạt khi đủ số lần đánh giá và tất cả các lần Đạt; cả năm lấy theo kết quả học kì II.
+   Dữ liệu lưu trên máy này (LS dh.sodiem), không gửi đi đâu. */
+const TX_BY_TIET = [[35, 2], [70, 3], [9999, 4]];
+const txCount = tiet => (TX_BY_TIET.find(([m]) => +tiet <= m) || [0, 4])[1];
+const sdR1 = x => Math.round(x * 10) / 10;
+function sdHK(rec, n, nx) {
+  // rec = { tx: [..], gk, ck }; trả về { v: số hoặc 'Đ'/'CĐ', miss: số đầu điểm còn thiếu }
+  const tx = (rec.tx || []).slice(0, n).filter(x => x !== '' && x != null), miss = (n - tx.length) + (rec.gk === '' || rec.gk == null ? 1 : 0) + (rec.ck === '' || rec.ck == null ? 1 : 0);
+  if (nx) return { v: miss ? null : ([...tx, rec.gk, rec.ck].every(x => x === 'Đ') ? 'Đ' : 'CĐ'), miss };
+  if (miss) return { v: null, miss };
+  return { v: sdR1((tx.reduce((a, b) => a + +b, 0) + 2 * +rec.gk + 3 * +rec.ck) / (n + 5)), miss: 0 };
+}
+function sodiemCard() {
+  const DB = LS.get('dh.sodiem', {}), save = () => LS.set('dh.sodiem', DB);
+  const cls = S.roster && S.roster.classes ? Object.keys(S.roster.classes).filter(c => S.roster.classes[c].length).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+  const U = Object.assign({ cls: cls[0] || '', subject: (mySubjects()[0] || ''), year: '2026-2027', hk: '1' }, LS.get('dh.sodiem.ui', {}));
+  if (!cls.includes(U.cls)) U.cls = cls[0] || '';
+  const keepUI = () => LS.set('dh.sodiem.ui', U);
+  const key = () => U.cls + '|' + U.subject + '|' + U.year;
+  const book = () => DB[key()] || (DB[key()] = { tiet: 70, nx: /giáo dục thể chất|nghệ thuật|âm nhạc|mĩ thuật|mỹ thuật|hoạt động trải nghiệm|giáo dục địa phương/i.test(U.subject), hk: { 1: {}, 2: {} } });
+  const students = () => (S.roster && S.roster.classes[U.cls] || []).map((s, i) => ({ stt: i + 1, name: typeof s === 'string' ? s : s.name, id: (i + 1) + '|' + (typeof s === 'string' ? s : s.name) }));
+  const out = h('div', { style: { display: 'grid', gap: '10px' } }), msg = h('div', { class: 'small' });
+  const f = (l, el) => h('label', { class: 'f' }, h('span', null, l), el);
+  const subSel = h('span', { style: { display: 'grid', gap: '6px' } }); subSel.append(...subjectPicker('sd-sub', U.subject, v => { U.subject = v; keepUI(); draw(); }));
+  const clsSel = h('select', { id: 'sd-cls', onchange: e => { U.cls = e.target.value; keepUI(); draw(); } }, cls.map(c => h('option', { value: c, selected: c === U.cls }, 'Lớp ' + c)));
+  const yearIn = h('input', { type: 'text', id: 'sd-year', value: U.year, style: { maxWidth: '130px' }, onchange: e => { U.year = e.target.value.trim() || '2026-2027'; keepUI(); draw(); } });
+  const hkSeg = h('div', { class: 'seg' }, [['1', 'Học kì I'], ['2', 'Học kì II'], ['cn', 'Cả năm']].map(([k, t]) => h('button', { type: 'button', 'data-k': k, 'aria-pressed': U.hk === k, onclick: () => { U.hk = k; keepUI(); hkSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); draw(); } }, t)));
+  // ô nhập: số 0–10 (một chữ số thập phân) hoặc Đ/CĐ
+  const cellIn = (val, nx, set) => nx
+    ? h('select', { class: 'sdin', onchange: e => set(e.target.value) }, ['', 'Đ', 'CĐ'].map(x => h('option', { value: x, selected: val === x }, x || '–')))
+    : h('input', { class: 'sdin', type: 'text', inputmode: 'decimal', value: val == null ? '' : String(val).replace('.', ','), onchange: e => { const t = e.target.value.trim().replace(',', '.'); if (t === '') return set(''); const v = +t; if (isNaN(v) || v < 0 || v > 10) { toast('Điểm từ 0 đến 10'); e.target.value = val == null ? '' : String(val).replace('.', ','); return; } const r = sdR1(v); e.target.value = String(r).replace('.', ','); set(r); } });
+  const show = v => v == null ? '–' : typeof v === 'number' ? fmtNum(v, 1) : v === 'Đ' ? 'Đạt' : 'Chưa đạt';
+  function draw() {
+    out.innerHTML = ''; msg.textContent = '';
+    if (!cls.length) return out.append(h('div', { class: 'note' }, 'Chưa có danh sách lớp. Thầy cô tải danh sách ở trang "Lớp học" (một lần) rồi quay lại đây.'));
+    if (!U.subject) return out.append(h('div', { class: 'note' }, 'Chọn môn học để mở sổ điểm.'));
+    const B = book(), nx = B.nx, n = txCount(B.tiet), L = students();
+    const tiet = h('select', { id: 'sd-tiet', onchange: e => { B.tiet = +e.target.value; save(); draw(); } }, [[35, 'Đến 35 tiết/năm (2 lần ĐĐGtx)'], [70, 'Trên 35 đến 70 tiết/năm (3 lần ĐĐGtx)'], [105, 'Trên 70 tiết/năm (4 lần ĐĐGtx)']].map(([v, t]) => h('option', { value: v, selected: txCount(B.tiet) === txCount(v) }, t)));
+    const nxSel = h('select', { id: 'sd-nx', onchange: e => { B.nx = e.target.value === '1'; save(); draw(); } }, h('option', { value: '0', selected: !nx }, 'Nhận xét kết hợp điểm số'), h('option', { value: '1', selected: nx }, 'Chỉ nhận xét (Đạt / Chưa đạt)'));
+    out.append(h('div', { class: 'scf' }, f('Số tiết của môn', tiet), f('Cách đánh giá', nxSel)));
+    if (U.hk === 'cn') {
+      out.append(h('div', { class: 'scroll' }, h('table', { class: 't sct sdt' },
+        h('thead', null, h('tr', null, h('th', null, 'STT'), h('th', null, 'Họ và tên'), h('th', { class: 'num' }, nx ? 'Học kì I' : 'ĐTBmhkI'), h('th', { class: 'num' }, nx ? 'Học kì II' : 'ĐTBmhkII'), h('th', { class: 'num' }, nx ? 'Cả năm' : 'ĐTBmcn'))),
+        h('tbody', null, L.map(s => { const a = sdHK(B.hk[1][s.id] || {}, n, nx).v, b = sdHK(B.hk[2][s.id] || {}, n, nx).v; const cn = nx ? b : (a != null && b != null ? sdR1((a + 2 * b) / 3) : null);
+          return h('tr', null, h('td', { class: 'num' }, s.stt), h('td', null, s.name), h('td', { class: 'num' }, show(a)), h('td', { class: 'num' }, show(b)), h('td', { class: 'num' }, h('b', { class: nx ? (cn === 'CĐ' ? 'lowsc' : '') : cn != null && cn < 5 ? 'lowsc' : '' }, show(cn)))); })))),
+        h('div', { class: 'small muted' }, nx ? 'Cả năm: lấy theo kết quả học kì II (TT 22, Điều 9).' : 'ĐTBmcn = (ĐTBmhkI + 2 × ĐTBmhkII) / 3 (TT 22, Điều 9). Dấu – là chưa đủ điểm.'));
+      return;
+    }
+    const H = B.hk[U.hk];
+    const rec = id => H[id] || (H[id] = { tx: [], gk: '', ck: '' });
+    const head = h('tr', null, h('th', null, 'STT'), h('th', null, 'Họ và tên'), Array.from({ length: n }, (_, i) => h('th', { class: 'num' }, 'TX' + (i + 1))), h('th', { class: 'num' }, 'Giữa kì'), h('th', { class: 'num' }, 'Cuối kì'), h('th', { class: 'num' }, nx ? 'Kết quả' : 'ĐTBmhk'));
+    const body = h('tbody');
+    const row = s => { const r = rec(s.id), res = h('td', { class: 'num' });
+      const upd = () => { const x = sdHK(r, n, nx); res.innerHTML = ''; res.append(x.v == null ? h('span', { class: 'muted small', title: 'Còn thiếu ' + x.miss + ' đầu điểm' }, 'thiếu ' + x.miss) : h('b', { class: nx ? (x.v === 'CĐ' ? 'lowsc' : '') : x.v < 5 ? 'lowsc' : '' }, show(x.v))); };
+      const setv = (fn) => v => { fn(v); save(); upd(); };
+      upd();
+      return h('tr', null, h('td', { class: 'num' }, s.stt), h('td', null, s.name),
+        Array.from({ length: n }, (_, i) => h('td', { class: 'num' }, cellIn(r.tx[i], nx, setv(v => { r.tx[i] = v; })))),
+        h('td', { class: 'num' }, cellIn(r.gk, nx, setv(v => { r.gk = v; }))), h('td', { class: 'num' }, cellIn(r.ck, nx, setv(v => { r.ck = v; }))), res); };
+    L.forEach(s => body.append(row(s)));
+    // lấy điểm từ bài học sinh đã làm trên app vào một cột ĐĐGtx (điểm kiến thức, lần cao nhất, thang 10)
+    const titles = [...new Set(S.results.filter(r => r.cls === U.cls && isKT(r)).map(r => r.title))];
+    const tSel = h('select', { id: 'sd-from' }, h('option', { value: '' }, titles.length ? '— Chọn bài đã làm trên app —' : '— Lớp này chưa có bài làm trên app —'), titles.map(t => h('option', { value: t }, t)));
+    const colSel = h('select', { id: 'sd-col' }, Array.from({ length: n }, (_, i) => h('option', { value: i }, 'vào cột TX' + (i + 1))));
+    const fill = () => {
+      if (nx) return toast('Môn đánh giá bằng nhận xét không lấy điểm số');
+      const t = tSel.value, col = +colSel.value; if (!t) return toast('Chọn bài trước');
+      let k = 0; L.forEach(s => { const list = S.results.filter(r => r.cls === U.cls && r.title === t && isKT(r) && (r.stt ? r.stt === s.stt : r.name === s.name)); if (!list.length) return; const best = Math.max(...list.map(to10)); const r = rec(s.id); if (r.tx[col] === '' || r.tx[col] == null || confirmAll) { r.tx[col] = sdR1(best); k++; } });
+      save(); draw(); msg.textContent = 'Đã điền ' + k + ' điểm vào cột TX' + (col + 1) + ' (lấy lần làm cao nhất, thang 10). Ô đã có điểm thì giữ nguyên.';
+    };
+    let confirmAll = false;
+    out.append(h('div', { class: 'scroll' }, h('table', { class: 't sct sdt' }, h('thead', null, head), body)),
+      h('div', { class: 'small muted' }, nx ? 'Học kì Đạt khi đủ ' + (n + 2) + ' lần đánh giá và tất cả các lần đều Đạt (TT 22, Điều 9).' : 'ĐTBmhk = (Tổng ' + n + ' ĐĐGtx + 2 × Giữa kì + 3 × Cuối kì) / ' + (n + 5) + ' (TT 22, Điều 9), làm tròn một chữ số thập phân. Ô điểm nhập 0–10, gõ dấu phẩy hoặc dấu chấm đều được.'),
+      nx ? null : h('div', { class: 'row' }, h('span', { class: 'small' }, 'Lấy điểm bài làm trên app:'), tSel, colSel, h('button', { class: 'btn', onclick: fill }, 'Điền điểm')), msg);
+  }
+  const exportBook = async () => {
+    if (!cls.length || !U.subject) return toast('Chọn lớp và môn trước');
+    const B = book(), nx = B.nx, n = txCount(B.tiet), L = students(), v = x => x == null ? '' : typeof x === 'number' ? x : x === 'Đ' ? 'Đạt' : x === 'CĐ' ? 'Chưa đạt' : x;
+    const hkRows = hk => [['STT', 'Họ và tên', ...Array.from({ length: n }, (_, i) => 'TX' + (i + 1)), 'Giữa kì', 'Cuối kì', nx ? 'Kết quả' : 'ĐTBmhk']].concat(L.map(s => { const r = B.hk[hk][s.id] || { tx: [] }; return [s.stt, s.name, ...Array.from({ length: n }, (_, i) => v(r.tx[i])), v(r.gk), v(r.ck), v(sdHK(r, n, nx).v)]; }));
+    const cn = [['STT', 'Họ và tên', 'Học kì I', 'Học kì II', 'Cả năm']].concat(L.map(s => { const a = sdHK(B.hk[1][s.id] || {}, n, nx).v, b = sdHK(B.hk[2][s.id] || {}, n, nx).v; return [s.stt, s.name, v(a), v(b), v(nx ? b : a != null && b != null ? sdR1((a + 2 * b) / 3) : null)]; }));
+    const title = 'SỔ ĐIỂM MÔN ' + U.subject.toUpperCase() + ' – LỚP ' + U.cls + ' – NĂM HỌC ' + U.year + ' (TT 22/2021/TT-BGDĐT)';
+    const sh = (name, rows) => ({ name, cols: [6, 28, ...Array(n + 3).fill(10)], merges: [{ s: { r: 0, c: 0 }, e: { r: 0, c: n + 4 } }], rows: [[title], []].concat(rows) });
+    try { await writeBook('so-diem-' + U.subject + '-' + U.cls + '.xlsx', [sh('Học kì I', hkRows(1)), sh('Học kì II', hkRows(2)), sh('Cả năm', cn)]); } catch (e) { toast('Chưa tạo được tệp Excel — kiểm tra mạng rồi bấm lại'); }
+  };
+  draw();
+  return h('details', { class: 'card sdcard', open: LS.get('dh.sodiem.open', false) || null, ontoggle: e => LS.set('dh.sodiem.open', e.target.open) },
+    h('summary', null, h('b', null, '📒 Sổ điểm theo Thông tư 22/2021/TT-BGDĐT'), h('span', { class: 'small muted' }, ' – đánh giá thường xuyên, giữa kì, cuối kì; tự tính ĐTB môn học kì và cả năm')),
+    h('div', { style: { display: 'grid', gap: '12px', marginTop: '12px' } },
+      h('div', { class: 'scf' }, f('Lớp', clsSel), f('Môn', subSel), f('Năm học', yearIn)), h('div', { class: 'row' }, hkSeg, h('span', { class: 'grow' }), h('button', { class: 'btn primary', onclick: exportBook }, 'Xuất sổ điểm (Excel)')),
+      out, h('div', { class: 'small muted' }, 'Sổ điểm lưu trên máy này. Theo TT 22 Điều 4, đánh giá không so sánh học sinh với nhau – sổ điểm không xếp hạng.')));
+}
+const __vScoresTT22 = vScores;
+vScores = function () { const v = __vScoresTT22(); const h1 = v.firstElementChild; if (h1) h1.after(sodiemCard()); else v.prepend(sodiemCard()); return v; };
 
 /* ===== Đánh giá chéo theo tiêu chí (nhóm chấm nhóm) =====
    Giáo viên lập phiếu: các nhóm, các tiêu chí kèm điểm, các mức đánh giá → lấy link.
