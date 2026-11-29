@@ -689,6 +689,21 @@ const S = {
 };
 if (!Array.isArray(S.lib) || !S.lib.length) S.lib = [demoPack()];
 
+/* ===== Khối lớp 1–12 và cấp học ===== */
+const GRADES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+const CAP_HOC = [['th', 'Tiểu học'], ['thcs', 'THCS'], ['thpt', 'THPT']];
+// Khối của một lớp: "10A2" → "10", "8B" → "8" (không lấy chữ số đầu, để lớp 10–12 không bị nhầm thành khối 1)
+const gradeOf = c => (String(c || '').trim().match(/^(1[0-2]|[1-9])(?!\d)/) || [])[1] || '';
+const inGrade = (c, g) => !!g && gradeOf(c) === String(g);
+const capOf = g => { g = +g; return g >= 10 && g <= 12 ? 'thpt' : g >= 6 && g <= 9 ? 'thcs' : g >= 1 && g <= 5 ? 'th' : ''; };
+const capName = g => (CAP_HOC.find(l => l[0] === capOf(g)) || [0, ''])[1];
+function myLevels() { const l = (S.profile.levels || []).filter(x => CAP_HOC.some(L => L[0] === x)); return l.length ? l : CAP_HOC.map(L => L[0]); }
+// Các khối thuộc cấp giáo viên dạy (khối đang chọn luôn có mặt dù ở cấp khác)
+function myGrades(cur) { const ls = myLevels(), g = GRADES.filter(x => ls.includes(capOf(x))); if (cur && GRADES.includes(String(cur)) && !g.includes(String(cur))) g.push(String(cur)); return g.sort((a, b) => a - b); }
+function gradeOpts(cur) { const g = myGrades(cur); return CAP_HOC.map(([k, n]) => { const l = g.filter(x => capOf(x) === k); return l.length ? h('optgroup', { label: n }, l.map(x => h('option', { value: x, selected: String(cur) === x }, 'Khối ' + x))) : null; }); }
+// Giáo viên đã có bài hoặc danh sách lớp: tự nhận cấp dạy theo các khối đang dùng (giáo viên cũ khối 6–9 vẫn thấy như trước)
+if (!S.profile.levels) { const gs = new Set([...S.lib.filter(p => !p.demo && p.grade).map(p => String(p.grade)), ...(S.roster && S.roster.classes ? Object.keys(S.roster.classes).map(gradeOf) : [])].filter(Boolean)); if (gs.size) { S.profile.levels = [...new Set([...gs].map(capOf))].filter(Boolean); LS.set('dh.profile', S.profile); } }
+
 function saveLocal() { LS.set('dh.lib', S.lib); }
 function getPack(id) { return S.lib.find(p => p.id === id); }
 
@@ -1015,7 +1030,15 @@ const KINDS = { q: 'Trắc nghiệm', pairs: 'Ghép cặp', words: 'Từ & chữ
 const KIND_SRC = { q: 'Trắc nghiệm', pairs: 'Cặp ghép (hoặc Trắc nghiệm 1 đáp án)', words: 'Từ khóa', seq: 'Thứ tự', groups: 'Nhóm', tf: 'Đúng/Sai (hoặc Cặp ghép)', cloze: 'Điền khuyết' };
 function defGame(d) { d.min = d.min || 3; d.ab = d.ab || d.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); GAMES.push(d); }
 const gameById = id => GAMES.find(g => g.id === id);
-const SUBJECTS = ['Ngữ văn', 'Toán', 'Tiếng Anh', 'Khoa học tự nhiên', 'Lịch sử và Địa lí', 'Giáo dục công dân', 'Công nghệ', 'Tin học', 'Giáo dục thể chất', 'Nghệ thuật (Âm nhạc)', 'Nghệ thuật (Mĩ thuật)', 'Hoạt động trải nghiệm, hướng nghiệp', 'Nội dung giáo dục địa phương'];
+// Môn học theo Chương trình GDPT 2018, chia theo cấp
+const SUBJ_BY = {
+  th: ['Tiếng Việt', 'Toán', 'Tiếng Anh', 'Đạo đức', 'Tự nhiên và Xã hội', 'Khoa học', 'Lịch sử và Địa lí', 'Tin học và Công nghệ', 'Giáo dục thể chất', 'Âm nhạc', 'Mĩ thuật', 'Hoạt động trải nghiệm'],
+  thcs: ['Ngữ văn', 'Toán', 'Tiếng Anh', 'Khoa học tự nhiên', 'Lịch sử và Địa lí', 'Giáo dục công dân', 'Công nghệ', 'Tin học', 'Giáo dục thể chất', 'Nghệ thuật (Âm nhạc)', 'Nghệ thuật (Mĩ thuật)', 'Hoạt động trải nghiệm, hướng nghiệp', 'Nội dung giáo dục địa phương'],
+  thpt: ['Ngữ văn', 'Toán', 'Tiếng Anh', 'Lịch sử', 'Địa lí', 'Giáo dục kinh tế và pháp luật', 'Vật lí', 'Hóa học', 'Sinh học', 'Tin học', 'Công nghệ', 'Âm nhạc', 'Mĩ thuật', 'Giáo dục thể chất', 'Giáo dục quốc phòng và an ninh', 'Hoạt động trải nghiệm, hướng nghiệp', 'Nội dung giáo dục địa phương']
+};
+const SUBJECTS = [];
+function refreshSubjects() { SUBJECTS.splice(0, SUBJECTS.length, ...new Set(myLevels().flatMap(l => SUBJ_BY[l]))); }
+refreshSubjects();
 const LOOKS = { board: 'Bảng xanh', ocean: 'Đại dương', dusk: 'Hoàng hôn', paper: 'Giấy trắng' };
 
 /* ===== Điều hướng ===== */
@@ -1160,12 +1183,12 @@ function vEditor(id) {
   const classBox = h('div', { class: 'chips' });
   const drawClasses = () => {
     classBox.innerHTML = '';
-    const g = String(p.grade || ''), all = S.roster ? Object.keys(S.roster.classes).filter(c => c.startsWith(g || '#')).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+    const g = String(p.grade || ''), all = S.roster ? Object.keys(S.roster.classes).filter(c => inGrade(c, g)).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
     if (!g) {
       // chưa chọn khối: đã có danh sách học sinh thì vẫn sổ ra tất cả các lớp để chọn (bấm lớp nào, app tự chọn khối của lớp đó)
       const every = S.roster ? Object.keys(S.roster.classes).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
       if (!every.length) { classBox.append(h('span', { class: 'small muted' }, 'Chưa có danh sách học sinh: tải lên ở bảng "Dữ liệu dùng chung" bên dưới, các lớp sẽ hiện ở đây để bấm chọn.')); return; }
-      every.forEach(c => classBox.append(h('button', { type: 'button', class: 'chip', onclick: () => { const gb = [...document.querySelectorAll('.seg button')].find(b => b.textContent === c[0]); p.classes = [c]; if (gb) gb.click(); else { set('grade', c[0]); drawClasses(); } } }, c, h('span', { class: 'small', style: { opacity: .7 } }, ' · ' + S.roster.classes[c].length))));
+      every.forEach(c => classBox.append(h('button', { type: 'button', class: 'chip', onclick: () => { const gb = [...document.querySelectorAll('.seg button')].find(b => b.textContent === gradeOf(c)); p.classes = [c]; if (gb) gb.click(); else { set('grade', gradeOf(c)); drawClasses(); } } }, c, h('span', { class: 'small', style: { opacity: .7 } }, ' · ' + S.roster.classes[c].length))));
       return;
     }
     if (!all.length) {
@@ -1275,7 +1298,7 @@ function vEditor(id) {
         fld('Trường', h('input', { type: 'text', value: 'Kênh Giáo Viên', disabled: true })),
         fld('Họ và tên giáo viên', inp('teacher', { list: 'tlist', placeholder: 'VD: Nguyễn Văn A' }), h('datalist', { id: 'tlist' }, tchList.map(t => h('option', { value: t })))),
         fld('Môn học', inp('subject', { list: 'slist', placeholder: 'Chọn hoặc nhập môn', onchange: () => drawLessonPick(false) }), h('datalist', { id: 'slist' }, SUBJECTS.map(t => h('option', { value: t })))),
-        fld('Khối', seg('grade', [6, 7, 8, 9], () => { drawClasses(); drawLessonPick(true); })),
+        fld('Khối', seg('grade', myGrades(p.grade),() => { drawClasses(); drawLessonPick(true); })),
         h('label', { class: 'f' }, h('span', null, 'Tên bài học'), lessonPick, inp('lesson', { placeholder: 'VD: Bài 9. Đông Nam Á từ nửa sau thế kỉ XVI…', 'aria-label': 'Tên bài học', oninput: e => { p.lesson = e.target.value; p.title = e.target.value; } })),
         h('div', { class: 'small muted', style: { gridColumn: '1 / -1' } }, ppHelp),
         fld('Số tiết của bài', inp('periods', { type: 'number', min: 1, max: 20 })),
@@ -1361,7 +1384,7 @@ function openShare(p) {
   const gl = h('div', { class: 'chips' });
   avail.forEach(g => gl.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': chosen.has(g.id), onclick: e => { chosen.has(g.id) ? chosen.delete(g.id) : chosen.add(g.id); e.target.setAttribute('aria-pressed', chosen.has(g.id)); } }, g.name)));
   const cl = h('div', { class: 'chips' });
-  if (S.roster) Object.keys(S.roster.classes).filter(c => !p.grade || c.startsWith(p.grade)).sort().forEach(c => cl.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': cls.has(c), onclick: e => { cls.has(c) ? cls.delete(c) : cls.add(c); e.target.setAttribute('aria-pressed', cls.has(c)); } }, c)));
+  if (S.roster) Object.keys(S.roster.classes).filter(c => !p.grade || inGrade(c, p.grade)).sort().forEach(c => cl.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': cls.has(c), onclick: e => { cls.has(c) ? cls.delete(c) : cls.add(c); e.target.setAttribute('aria-pressed', cls.has(c)); } }, c)));
   const mseg = h('div', { class: 'seg' }, [['practice', 'Luyện tập (phản hồi ngay, làm lại được)'], ['test', 'Kiểm tra (1 lần, xem đáp án cuối bài)']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': mode === k, onclick: e => { mode = k; mseg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); } }, l)));
   async function make() {
     if (!chosen.size) { toast('Chọn ít nhất 1 trò chơi'); return; }
@@ -1407,12 +1430,12 @@ function vJoin() {
   if (!S.student) {
     const classes = Object.keys(sh.roster || {});
     if (classes.length) {
-      const grades = [...new Set(classes.map(c => c[0]))];
+      const grades = [...new Set(classes.map(gradeOf))].sort((a, b) => a - b);
       const step = h('div', { class: 'card', style: { display: 'grid', gap: '12px' } });
       const drawStep = (g, c) => {
         step.innerHTML = '';
         step.append(h('h3', null, 'Bước 1 – Chọn khối'), h('div', { class: 'chips' }, grades.map(x => h('button', { class: 'chip', 'aria-pressed': g === x, onclick: () => drawStep(x, null) }, 'Khối ' + x))));
-        if (g) step.append(h('h3', null, 'Bước 2 – Chọn lớp'), h('div', { class: 'chips' }, classes.filter(x => x[0] === g).map(x => h('button', { class: 'chip', 'aria-pressed': c === x, onclick: () => drawStep(g, x) }, x))));
+        if (g) step.append(h('h3', null, 'Bước 2 – Chọn lớp'), h('div', { class: 'chips' }, classes.filter(x => gradeOf(x) === g).map(x => h('button', { class: 'chip', 'aria-pressed': c === x, onclick: () => drawStep(g, x) }, x))));
         if (c) {
           const names = sh.roster[c]; const cnt = {};
           names.forEach(n => cnt[n] = (cnt[n] || 0) + 1);
@@ -1686,7 +1709,7 @@ function vRoster() {
   if (!R) { v.append(h('p', { class: 'muted' }, 'Chưa có danh sách. Thầy cô dùng tệp DANH_SACH_HS_DE_NHAP_VAO_APP.csv đã được chuẩn bị sẵn trên máy (32 lớp, 1.274 học sinh).')); return v; }
   const classes = Object.keys(R.classes).sort();
   const total = classes.reduce((a, c) => a + R.classes[c].length, 0);
-  const grades = {}; classes.forEach(c => { const g = c[0]; grades[g] = grades[g] || { cls: 0, n: 0 }; grades[g].cls++; grades[g].n += R.classes[c].length; });
+  const grades = {}; classes.forEach(c => { const g = gradeOf(c) || '?'; grades[g] = grades[g] || { cls: 0, n: 0 }; grades[g].cls++; grades[g].n += R.classes[c].length; });
   v.append(h('div', { class: 'card' }, h('div', { class: 'kpis' },
     h('div', { class: 'kpi' }, h('b', null, total.toLocaleString('vi-VN')), h('span', null, 'học sinh')),
     h('div', { class: 'kpi' }, h('b', null, classes.length), h('span', null, 'lớp')),
@@ -1913,7 +1936,7 @@ async function lessonsFromFile(file) {
 }
 
 /* --- Danh sách học sinh từ Excel --- */
-function guessClass(s) { const m = String(s).toUpperCase().match(/(?:^|[^0-9A-Z])([6-9][A-Z]{1,2}\d{0,2})(?![0-9A-Z])/); return m ? m[1] : ''; }
+function guessClass(s) { const m = String(s).toUpperCase().match(/(?:^|[^0-9A-Z])((?:1[0-2]|[1-9])[A-Z]{1,2}\d{0,2})(?![0-9A-Z])/); return m ? m[1] : ''; }
 function rosterFromGrid(rows, dfCls) {
   let hi = -1, ni = -1, ho = -1, ten = -1, ci = -1, ii = -1;
   for (let k = 0; k < Math.min(rows.length, 12) && hi < 0; k++) {
@@ -1942,10 +1965,10 @@ function rosterFromText(text, dfCls) {
   const out = {}; let cur = dfCls || '';
   String(text || '').split(/\n/).forEach(raw => {
     const line = raw.replace(/\[Trang \d+\]/g, ' ').replace(/\s+/g, ' ').trim(); if (!line) return;
-    const head = line.match(/l[\u1EDBo]p\s*:?\s*([6-9]\s?[A-Za-z]{1,2}\d{0,2})(?![0-9A-Za-z])/i);
+    const head = line.match(/l[\u1EDBo]p\s*:?\s*((?:1[0-2]|[1-9])\s?[A-Za-z]{1,2}\d{0,2})(?![0-9A-Za-z])/i);
     if (head && (skip.test(line) || line.length < 40)) { cur = head[1].replace(/\s/g, '').toUpperCase(); if (!nameRe.test(line.replace(head[0], ''))) return; }
     if (skip.test(line)) return;
-    const inl = line.match(/(?:^|[^0-9A-Za-z\u00C0-\u1EF9])([6-9][A-Z]{1,2}\d{0,2})(?![0-9A-Za-z\u00C0-\u1EF9])/), cls = inl ? inl[1] : cur;
+    const inl = line.match(/(?:^|[^0-9A-Za-z\u00C0-\u1EF9])((?:1[0-2]|[1-9])[A-Z]{1,2}\d{0,2})(?![0-9A-Za-z\u00C0-\u1EF9])/), cls = inl ? inl[1] : cur;
     const m = line.replace(/^\s*\d{1,3}\s*[.)\-]?\s+/, '').replace(inl ? inl[1] : '\u0000', ' ').match(nameRe);
     if (!m || !cls) return;
     (out[cls] = out[cls] || []).push({ id: '', name: title(m[0]) });
@@ -2042,8 +2065,11 @@ async function aiJSON(prompt, att = {}) {
 function buildPrompt(pk, only, texts, hasMat) {
   const keys = only ? [only] : ['q', 'pairs', 'words', 'keyword', 'seq', 'groups', 'tf', 'cloze'];
   const lv = pk.levels || { nb: 40, th: 40, vd: 20 };
-  return `Bạn là giáo viên cốt cán THCS Việt Nam, soạn nội dung trò chơi học tập theo Chương trình GDPT 2018.
-THÔNG TIN BÀI: Cấp THCS. Môn: ${pk.subject || '(chưa ghi)'}. Khối lớp: ${pk.grade || '(chưa ghi)'}. Bài: ${pk.lesson || pk.title || '(chưa ghi)'}. Số tiết của bài: ${pk.periods || 1}. Phạm vi cần soạn: ${pk.period || 'Toàn bài'}. Mục đích: ${pk.purpose || 'Luyện tập'}. ${pk.pages ? 'Bám sát các trang/mục: ' + pk.pages + '.' : ''}${pk.note ? ' LƯU Ý THÊM CỦA GIÁO VIÊN (phải làm theo): ' + String(pk.note).slice(0, 600) + '.' : ''}
+  // Cấp học theo khối: lời lẽ, độ dài câu và độ khó hợp lứa tuổi
+  const cap = capName(pk.grade) || 'phổ thông', gNum = +pk.grade || 0;
+  const age = { th: 'Học sinh tiểu học (6–11 tuổi): câu ngắn, từ ngữ quen thuộc, ví dụ gần gũi đời sống của các em; không dùng thuật ngữ hay kiến thức vượt chương trình tiểu học.' + (gNum && gNum <= 2 ? ' Lớp ' + gNum + ' mới tập đọc: mỗi câu hỏi và mỗi phương án thật ngắn (khoảng dưới 12 chữ), tránh từ khó, tránh câu phủ định.' : ''), thcs: 'Học sinh THCS (11–15 tuổi).', thpt: 'Học sinh THPT (15–18 tuổi): dùng đúng thuật ngữ chuyên môn; câu Vận dụng nên gắn tình huống thực tế, bám định hướng đề thi tốt nghiệp THPT từ năm 2025.' }[capOf(pk.grade)] || '';
+  return `Bạn là giáo viên cốt cán cấp ${cap} Việt Nam, soạn nội dung trò chơi học tập theo Chương trình GDPT 2018.
+${age ? 'ĐỐI TƯỢNG: ' + age + '\n' : ''}THÔNG TIN BÀI: Cấp ${cap}. Môn: ${pk.subject || '(chưa ghi)'}. Khối lớp: ${pk.grade || '(chưa ghi)'}. Bài: ${pk.lesson || pk.title || '(chưa ghi)'}. Số tiết của bài: ${pk.periods || 1}. Phạm vi cần soạn: ${pk.period || 'Toàn bài'}. Mục đích: ${pk.purpose || 'Luyện tập'}. ${pk.pages ? 'Bám sát các trang/mục: ' + pk.pages + '.' : ''}${pk.note ? ' LƯU Ý THÊM CỦA GIÁO VIÊN (phải làm theo): ' + String(pk.note).slice(0, 600) + '.' : ''}
 Tỉ lệ mức độ câu trắc nghiệm: Nhận biết ${lv.nb}%, Thông hiểu ${lv.th}%, Vận dụng ${lv.vd}%.
 ${hasMat ? 'CHỈ dùng kiến thức có trong tài liệu dưới đây (và tệp/ảnh đính kèm nếu có). Không thêm kiến thức ngoài phạm vi tài liệu.' : 'KHÔNG có tài liệu: soạn theo kiến thức phổ thông chuẩn của sách giáo khoa hiện hành, KHÔNG nêu số trang SGK, ghi rõ trong "check" rằng đây là bản nháp chưa đối chiếu SGK.'}
 Yêu cầu chất lượng: chính xác tuyệt đối về kiến thức, tiếng Việt chuẩn, không đáp án kép, không câu mơ hồ, phương án nhiễu hợp lí, không trùng lặp, phù hợp lứa tuổi.
@@ -2087,7 +2113,7 @@ function openShare(p, pre) {
   const def = ['q1', 'q6', 'p2', 'w4', 't1', 's1', 'g1', 'c2'];
   const chosen = new Set(avail.filter(g => (pre && pre.length ? pre : def).includes(g.id)).map(g => g.id)); if (!chosen.size) chosen.add(avail[0].id);
   let att = { '1 lần': 1, '2 lần': 2, '3 lần': 3 }[p.attempts] || 0, fb = att === 1 ? 'end' : 'now';
-  const gradeCls = S.roster ? Object.keys(S.roster.classes).filter(c => !p.grade || c.startsWith(String(p.grade))).sort() : [];
+  const gradeCls = S.roster ? Object.keys(S.roster.classes).filter(c => !p.grade || inGrade(c, p.grade)).sort() : [];
   const cls = new Set((p.classes || []).filter(c => gradeCls.includes(c)));
   const chipSet = (items, isOn, toggle, label) => h('div', { class: 'chips' }, items.map(x => h('button', { type: 'button', class: 'chip', 'aria-pressed': isOn(x), onclick: e => { toggle(x); e.currentTarget.setAttribute('aria-pressed', isOn(x)); } }, label ? label(x) : x)));
   const segOne = (opts, get, setv) => { const w = h('div', { class: 'seg' }); opts.forEach(([val, label]) => w.append(h('button', { type: 'button', 'aria-pressed': get() === val, onclick: e => { setv(val); w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); } }, label))); return w; };
@@ -2146,12 +2172,12 @@ function vJoin() {
   if (!S.student) {
     const classes = Object.keys(sh.roster || {}).sort();
     if (classes.length) {
-      const grades = [...new Set(classes.map(c => c[0]))];
+      const grades = [...new Set(classes.map(gradeOf))].sort((a, b) => a - b);
       const step = h('div', { class: 'card', style: { display: 'grid', gap: '14px' } });
       const drawStep = (g, c) => {
         step.innerHTML = '';
         if (grades.length > 1) step.append(h('h3', null, '① Em học khối nào?'), h('div', { class: 'bigpick' }, grades.map(x => h('button', { 'aria-pressed': g === x, onclick: () => drawStep(x, null) }, 'Khối ' + x))));
-        if (g) step.append(h('h3', null, (grades.length > 1 ? '② ' : '① ') + 'Em học lớp nào?'), h('div', { class: 'bigpick' }, classes.filter(x => x[0] === g).map(x => h('button', { 'aria-pressed': c === x, onclick: () => drawStep(g, x) }, x))));
+        if (g) step.append(h('h3', null, (grades.length > 1 ? '② ' : '① ') + 'Em học lớp nào?'), h('div', { class: 'bigpick' }, classes.filter(x => gradeOf(x) === g).map(x => h('button', { 'aria-pressed': c === x, onclick: () => drawStep(g, x) }, x))));
         if (c) {
           const names = sh.roster[c], cnt = {}, seen = {}; names.forEach(n => cnt[n] = (cnt[n] || 0) + 1);
           step.append(h('h3', null, (grades.length > 1 ? '③ ' : '② ') + 'Bấm vào tên của em'), h('div', { class: 'namegrid' }, names.map((n, i) => { seen[n] = (seen[n] || 0) + 1; const dup = cnt[n] > 1, label = dup ? n + ' (bạn thứ ' + seen[n] + ')' : n; return h('button', { onclick: () => { S.student = { name: n, cls: c, stt: i + 1, label, dup }; render(); } }, h('b', { class: 'stt' }, i + 1), h('span', null, label, dup ? h('small', null, 'trùng tên – hỏi thầy cô nếu chưa rõ') : null)); })));
@@ -2276,16 +2302,16 @@ function vHelp() {
     e.target.value = ''; kmsg.textContent = 'Đã lưu ' + ok + ' tệp vào kho.' + (bad.length ? ' Không đọc được: ' + bad.join('; ') + '.' : ''); drawK();
   } });
   const kho = sec('kho', 'Kho tài liệu – tải lên một lần, dùng cho mọi bài', h('p', { class: 'small muted' }, 'Tải sách giáo khoa, kế hoạch bài dạy (PDF có chữ, Word, PowerPoint). Khi tạo trò chơi, app tự tìm đúng phần của bài trong kho để AI soạn, thầy cô không phải tải lại. Tài liệu lưu trên máy này.'),
-    h('div', { class: 'fgrid' }, h('label', { class: 'f' }, h('span', null, 'Môn'), subjectInput('k-sub', K.subject, e => K.subject = e.target.value.trim())), h('label', { class: 'f' }, h('span', null, 'Khối'), h('select', { id: 'k-grade', onchange: e => K.grade = e.target.value }, [['', 'Mọi khối'], ['6', 'Khối 6'], ['7', 'Khối 7'], ['8', 'Khối 8'], ['9', 'Khối 9']].map(([val, n]) => h('option', { value: val }, n)))), h('label', { class: 'f' }, h('span', null, 'Loại'), h('select', { id: 'k-kind', onchange: e => K.kind = e.target.value }, ['Sách giáo khoa', 'Kế hoạch bài dạy', 'Tài liệu khác'].map(n => h('option', { value: n }, n))))),
+    h('div', { class: 'fgrid' }, h('label', { class: 'f' }, h('span', null, 'Môn'), subjectInput('k-sub', K.subject, e => K.subject = e.target.value.trim())), h('label', { class: 'f' }, h('span', null, 'Khối'), h('select', { id: 'k-grade', onchange: e => K.grade = e.target.value }, [h('option', { value: '' }, 'Mọi khối'), gradeOpts('')])), h('label', { class: 'f' }, h('span', null, 'Loại'), h('select', { id: 'k-kind', onchange: e => K.kind = e.target.value }, ['Sách giáo khoa', 'Kế hoạch bài dạy', 'Tài liệu khác'].map(n => h('option', { value: n }, n))))),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => kIn.click() }, 'Tải tài liệu lên kho'), kIn, kmsg), klist);
   drawK();
   // PPCT
-  const P = { subject: S.profile.subject || S.quick.subject || '', grade: S.quick.grade || '6' };
+  const P = { subject: S.profile.subject || S.quick.subject || '', grade: S.quick.grade || myGrades()[0] };
   const pta = h('textarea', { id: 'pp-ta', placeholder: 'Mỗi dòng một bài:  Tên bài | số tiết\nVD:  Bài 7. Tìm kiếm thông tin trên Internet | 2', style: { minHeight: '180px', fontFamily: 'var(--f-body)' } }), pmsg = h('div', { class: 'small' }), psaved = h('div', { class: 'chips' });
   const loadP = () => { pta.value = (S.ppct[ppKey(P.subject, P.grade)] || []).map(l => l.t + ' | ' + l.n).join('\n'); };
   const drawSaved = () => { psaved.innerHTML = ''; Object.keys(S.ppct).forEach(k => psaved.append(h('span', { class: 'pill ok' }, k.replace('|', ' – khối ') + ': ' + S.ppct[k].length + ' bài'))); };
   const pIn = h('input', { type: 'file', accept: '.xlsx,.xls,.docx,.pdf,.txt', hidden: true, onchange: async e => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; pmsg.textContent = 'Đang đọc ' + file.name + '…'; try { const ls = await lessonsFromFile(file); pta.value = ls.map(l => l.t + ' | ' + l.n).join('\n'); pmsg.textContent = ls.length ? 'Đọc được ' + ls.length + ' bài. Thầy cô xem lại, sửa nếu cần rồi bấm Lưu.' : 'Chưa nhận ra tên bài trong tệp (cần có chữ "Bài 1…", "Chủ đề 1…"). Thầy cô có thể dán danh sách bài vào ô dưới.'; } catch (err) { pmsg.textContent = 'Không đọc được tệp: ' + (err.message || ''); } } });
-  const pgSeg = h('div', { class: 'seg' }, ['6', '7', '8', '9'].map(g => h('button', { type: 'button', 'aria-pressed': P.grade === g, onclick: e => { P.grade = g; pgSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); loadP(); } }, 'Khối ' + g)));
+  const pgSeg = h('div', { class: 'seg' }, myGrades(P.grade).map(g => h('button', { type: 'button', 'aria-pressed': P.grade === g, onclick: e => { P.grade = g; pgSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); loadP(); } }, 'Khối ' + g)));
   const ppct = sec('ppct', 'Phân phối chương trình – để chỉ việc bấm chọn bài', h('p', { class: 'small muted' }, 'Chọn môn và khối, tải tệp phân phối chương trình (Excel, Word, PDF) hoặc dán danh sách bài. Không bắt buộc: chưa có thì thầy cô vẫn gõ tên bài khi tạo.'),
     h('div', { class: 'fgrid' }, h('label', { class: 'f' }, h('span', null, 'Môn'), subjectInput('pp-sub', P.subject, e => { P.subject = e.target.value.trim(); if (e.type === 'change') loadP(); })), h('label', { class: 'f' }, h('span', null, 'Khối'), pgSeg)),
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => pIn.click() }, 'Tải tệp phân phối chương trình'), pIn, pmsg), pta,
@@ -2627,7 +2653,7 @@ async function exportByRoster(scope, fp) {
   const mode = LS.get('dh.calc', 'max');
   const rs = S.results.filter(r => !fp || r.title === fp);
   const all = S.roster ? Object.keys(S.roster.classes) : [...new Set(rs.map(r => r.cls))];
-  const classes = (scope.cls ? [scope.cls] : scope.grade ? all.filter(c => c.startsWith(scope.grade)) : all.filter(c => !S.roster || rs.some(r => r.cls === c))).sort();
+  const classes = (scope.cls ? [scope.cls] : scope.grade ? all.filter(c => inGrade(c, scope.grade)) : all.filter(c => !S.roster || rs.some(r => r.cls === c))).sort();
   if (!classes.length) return toast('Chưa có lớp nào để xuất');
   const inScope = rs.filter(r => classes.includes(r.cls));
   if (!inScope.length) return toast('Chưa có kết quả nào của ' + (scope.cls ? 'lớp ' + scope.cls : scope.grade ? 'khối ' + scope.grade : 'các lớp') + ' để xuất');
@@ -2662,7 +2688,7 @@ async function exportDetail(list) {
 }
 function exportCard(getCls, getTitle) {
   const all = S.roster ? Object.keys(S.roster.classes).sort() : [...new Set(S.results.map(r => r.cls))].sort();
-  const grades = [...new Set(all.map(c => c[0]))].sort();
+  const grades = [...new Set(all.map(gradeOf))].filter(Boolean).sort((a, b) => a - b);
   const clsSel = h('select', { id: 'ex-cls', style: { maxWidth: '170px' } }, h('option', { value: '' }, '— Chọn lớp —'), all.map(c => h('option', { value: c, selected: getCls() === c }, c)));
   const calcSel = h('select', { id: 'ex-calc', style: { maxWidth: '260px' }, onchange: e => LS.set('dh.calc', e.target.value) }, Object.entries(CALC).map(([k, n]) => h('option', { value: k, selected: LS.get('dh.calc', 'max') === k }, n)));
   const b = (label, scope, cls) => h('button', { class: 'btn ' + (cls || ''), onclick: () => exportByRoster(scope(), getTitle()) }, label);
@@ -2836,7 +2862,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1030';
+const BUILD = '2026.11.29-1049';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -2862,10 +2888,14 @@ function subjectPicker(id, value, onChange) {
 }
 function profileCard(onSaved) {
   const nm = h('input', { type: 'text', id: 'pf-name', placeholder: 'VD: Nguyễn Văn A', value: S.profile.teacher || '' }), picked = new Set(mySubjects());
+  // Cấp dạy: app chỉ hiện các khối và các môn của cấp đã chọn (chọn được nhiều cấp)
+  const lv = new Set(S.profile.levels && S.profile.levels.length ? S.profile.levels : []);
+  const lvBox = h('div', { class: 'chips' }, CAP_HOC.map(([k, n]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': lv.has(k), onclick: e => { lv.has(k) ? lv.delete(k) : lv.add(k); e.currentTarget.setAttribute('aria-pressed', lv.has(k)); } }, n + ' (lớp ' + { th: '1–5', thcs: '6–9', thpt: '10–12' }[k] + ')')));
   return h('div', { class: 'card', id: 'hoso', style: { display: 'grid', gap: '10px' } }, h('h3', null, 'Hồ sơ giáo viên (nhập một lần)'),
     h('label', { class: 'f', style: { maxWidth: '420px' } }, h('span', null, 'Họ và tên'), nm),
+    h('div', { class: 'f' }, h('span', null, 'Cấp tôi dạy (không chọn = hiện đủ lớp 1–12)'), lvBox),
     h('div', { class: 'f' }, h('span', null, 'Các môn tôi dạy (bấm chọn, chọn được nhiều môn)'), subjectChips(picked)),
-    h('div', null, h('button', { class: 'btn primary', onclick: () => { if (nm.value.trim().length < 3) return toast('Thầy cô nhập họ tên giúp em'); saveProfile({ teacher: nm.value.trim(), subjects: [...picked] }); toast('Đã lưu hồ sơ: ' + ([...picked].join(', ') || 'chưa chọn môn')); if (onSaved) onSaved(); } }, 'Lưu hồ sơ')));
+    h('div', null, h('button', { class: 'btn primary', onclick: () => { if (nm.value.trim().length < 3) return toast('Thầy cô nhập họ tên giúp em'); saveProfile({ teacher: nm.value.trim(), subjects: [...picked], levels: [...lv] }); refreshSubjects(); toast('Đã lưu hồ sơ: ' + ([...picked].join(', ') || 'chưa chọn môn')); if (onSaved) onSaved(); } }, 'Lưu hồ sơ')));
 }
 
 /* ---------- Phân phối chương trình: có lựa chọn trang tính, cột tên bài, cột số tiết ---------- */
@@ -2892,7 +2922,7 @@ function rowsToLessons(rows, hi, nc, cc) {
 }
 const colName = i => { let s = ''; i++; while (i > 0) { s = String.fromCharCode(65 + (i - 1) % 26) + s; i = Math.floor((i - 1) / 26); } return s; };
 function ppctCard() {
-  const P = { subject: S.quick.subject || mySubjects()[0] || '', grade: S.quick.grade || '6', sheets: null, sheet: 0, hi: -1, nc: 0, cc: -1 };
+  const P = { subject: S.quick.subject || mySubjects()[0] || '', grade: S.quick.grade || myGrades()[0], sheets: null, sheet: 0, hi: -1, nc: 0, cc: -1 };
   const ta = h('textarea', { id: 'pp-ta', placeholder: 'Mỗi dòng một bài:  Tên bài | số tiết\nVD:  Bài 7. Tìm kiếm thông tin trên Internet | 2', style: { minHeight: '200px', fontFamily: 'var(--f-body)' } });
   const msg = h('div', { class: 'small' }), opt = h('div'), saved = h('div', { style: { display: 'grid', gap: '6px' } }), where = h('b');
   const fill = ls => { ta.value = ls.map(l => l.t + ' | ' + l.n).join('\n'); };
@@ -2945,7 +2975,7 @@ function ppctCard() {
   } });
   const subBox = h('span', { style: { display: 'grid', gap: '6px' } });
   const drawSub = () => { subBox.innerHTML = ''; subBox.append(...subjectPicker('pp-sub', P.subject, changeSubject)); setWhere(); };
-  const gSel = h('select', { id: 'pp-grade', onchange: e => changeGrade(e.target.value) }, ['6', '7', '8', '9'].map(g => h('option', { value: g, selected: P.grade === g }, 'Khối ' + g)));
+  const gSel = h('select', { id: 'pp-grade', onchange: e => changeGrade(e.target.value) }, gradeOpts(P.grade));
   const save = () => {
     if (!P.subject) return toast('Chọn môn trước khi lưu');
     const ls = ta.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const k = l.lastIndexOf('|'), n = k > 0 ? parseInt(l.slice(k + 1), 10) : 1; return { t: (k > 0 ? l.slice(0, k) : l).trim(), n: n > 0 && n < 20 ? n : 1 }; }).filter(l => l.t);
@@ -3088,7 +3118,7 @@ function vHome() {
   }
   // --- lớp ---
   function fillClasses() {
-    const classes = S.roster && Q.grade ? Object.keys(S.roster.classes).filter(c => c.startsWith(Q.grade)).sort() : [];
+    const classes = S.roster && Q.grade ? Object.keys(S.roster.classes).filter(c => inGrade(c, Q.grade)).sort() : [];
     Q.classes = Q.classes.filter(c => classes.includes(c)); classBox.innerHTML = '';
     classBox.append(classes.length ? h('div', { class: 'chips' }, classes.map(c => h('button', { type: 'button', class: 'chip', 'aria-pressed': Q.classes.includes(c), onclick: e => { Q.classes = Q.classes.includes(c) ? Q.classes.filter(x => x !== c) : Q.classes.concat(c); saveQ(); e.currentTarget.setAttribute('aria-pressed', Q.classes.includes(c)); } }, c)))
       : h('div', { class: 'small muted' }, S.roster ? 'Chọn khối để hiện lớp.' : ['Chưa có danh sách học sinh. ', h('button', { class: 'btn', type: 'button', onclick: () => go('roster') }, 'Tải danh sách lên (1 lần)')]));
@@ -3125,7 +3155,7 @@ function vHome() {
   const shBox = sharedPanel(() => ({ subject: Q.subject, grade: Q.grade }), (what, at) => { fillLessons(); fillClasses(); fillMat(); if (what === 'ppct' && at && at.subject === Q.subject && String(at.grade) === String(Q.grade)) openLessons(); });
   const onSG = byUser => { if (byUser === 'grade') autoSubject(); Q.lesson = ''; Q.period = 'Toàn bài'; saveQ(); fillLessons(); fillClasses(); fillMat(); shBox.refresh(); if (byUser) openLessons(); };
   const subBox = h('span', { style: { display: 'grid', gap: '6px' } }); subBox.append(...subjectPicker('q-sub', Q.subject, val => { Q.subject = val; onSG('subject'); }));
-  const gradeSel = h('select', { id: 'q-grade', onchange: e => { Q.grade = e.target.value; Q.classes = []; onSG('grade'); } }, h('option', { value: '' }, '— Chọn khối —'), ['6', '7', '8', '9'].map(g => h('option', { value: g, selected: String(Q.grade) === g }, 'Khối ' + g)));
+  const gradeSel = h('select', { id: 'q-grade', onchange: e => { Q.grade = e.target.value; Q.classes = []; onSG('grade'); } }, h('option', { value: '' }, '— Chọn khối —'), gradeOpts(Q.grade));
   // --- trò chơi ---
   const featured = ['m2', 'q2', 'q5', 'q4', 'w1', 'p2', 'q12', 'q16', 'q1'];
   // Chọn được NHIỀU trò cho một bài: bấm thẻ để chọn/bỏ, hoặc thêm từ ô sổ xuống
@@ -3387,8 +3417,8 @@ function sharedPanel(getSG, onChange) {
     // chọn môn + khối cho bảng; mỗi khối ghi sẵn đã có mấy mục
     const subs = [...new Set(mySubjects().concat(Object.keys(S.ppct).map(x => x.slice(0, x.lastIndexOf('|'))), all.map(m => m.subject), subject).filter(Boolean))];
     const subSel = h('select', { class: 'shsub', 'aria-label': 'Môn của dữ liệu dùng chung', onchange: e => { cur.subject = e.target.value; draw(true); } }, h('option', { value: '' }, '— Chọn môn —'), subs.map(s => h('option', { value: s, selected: s === subject }, s)), SUBJECTS.filter(s => !subs.includes(s)).map(s => h('option', { value: s }, s)));
-    const have = g => { if (!subject) return 0; const ms = all.filter(m => m.subject === subject && String(m.grade) === g); return ((S.ppct[ppKey(subject, g)] || []).length ? 1 : 0) + (ms.some(m => m.kind === SH_DOCS[0][0]) ? 1 : 0) + (ms.some(m => m.kind === SH_DOCS[1][0]) ? 1 : 0) + (ms.some(m => m.kind !== SH_DOCS[0][0] && m.kind !== SH_DOCS[1][0]) ? 1 : 0) + (S.roster && Object.keys(S.roster.classes).some(c => c.startsWith(g)) ? 1 : 0); };
-    box.append(h('div', { class: 'shpick' }, subSel, h('div', { class: 'chips' }, ['6', '7', '8', '9'].map(g => { const n = have(g); return h('button', { type: 'button', class: 'chip shg' + (n === 5 ? ' full' : n ? ' some' : ''), 'aria-pressed': grade === g, onclick: () => { cur.grade = g; draw(true); } }, 'Khối ' + g, h('span', { class: 'small' }, ' · ' + (subject ? n + '/5' : '–'))); }))));
+    const have = g => { if (!subject) return 0; const ms = all.filter(m => m.subject === subject && String(m.grade) === g); return ((S.ppct[ppKey(subject, g)] || []).length ? 1 : 0) + (ms.some(m => m.kind === SH_DOCS[0][0]) ? 1 : 0) + (ms.some(m => m.kind === SH_DOCS[1][0]) ? 1 : 0) + (ms.some(m => m.kind !== SH_DOCS[0][0] && m.kind !== SH_DOCS[1][0]) ? 1 : 0) + (S.roster && Object.keys(S.roster.classes).some(c => inGrade(c, g)) ? 1 : 0); };
+    box.append(h('div', { class: 'shpick' }, subSel, h('div', { class: 'chips' }, myGrades(grade).map(g => { const n = have(g); return h('button', { type: 'button', class: 'chip shg' + (n === 5 ? ' full' : n ? ' some' : ''), 'aria-pressed': grade === g, onclick: () => { cur.grade = g; draw(true); } }, 'Khối ' + g, h('span', { class: 'small' }, ' · ' + (subject ? n + '/5' : '–'))); }))));
     if (!subject || !grade) { box.append(h('div', { class: 'small muted' }, 'Thầy cô chọn môn và bấm một khối ở trên: app sẽ cho biết khối đó đã có những dữ liệu nào, còn thiếu gì.')); return; }
     box.append(h('div', { class: 'small' }, 'Đang xem: ', h('b', null, subject + ' – khối ' + grade), '. Các tệp tải lên bên dưới sẽ lưu cho đúng môn và khối này.'));
     const k = ppKey(subject, grade), pp = S.ppct[k] || [];
@@ -3418,14 +3448,14 @@ function sharedPanel(getSG, onChange) {
         h('button', { class: 'btn small' + (mine.length || idx === 2 ? '' : ' primary'), type: 'button', onclick: () => inp.click() }, mine.length ? 'Thêm tệp' : 'Tải lên'), inp));
     });
     // 3) Danh sách học sinh của khối
-    const cls = S.roster ? Object.keys(S.roster.classes).filter(c => c.startsWith(grade)).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+    const cls = S.roster ? Object.keys(S.roster.classes).filter(c => inGrade(c, grade)).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
     const nStu = cls.reduce((a, c) => a + S.roster.classes[c].length, 0);
     const rosIn = picker('.xlsx,.xls,.csv,.txt,.docx,.pdf,.pptx', true, async fs => {
       let n = 0, bad = 0;
       for (const f of fs) { say('Đang đọc ' + f.name + '…'); try { const r = await rosterFromFile(f); Object.keys(r).forEach(c => { if (r[c] && r[c].length) { S.roster = S.roster || { classes: {}, year: '2026-2027', history: [] }; S.roster.classes[c] = r[c]; n++; } }); } catch (e) { bad++; } }
       if (n) saveRoster();
       const allC = S.roster ? Object.keys(S.roster.classes).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
-      say(n ? 'Đã nhận ' + n + ' lớp từ tệp, học sinh xếp đúng lớp và đúng thứ tự trong tệp. Hiện có: ' + ['6', '7', '8', '9'].map(g => { const l = allC.filter(c => c.startsWith(g)); return l.length ? 'khối ' + g + ' – ' + l.join(', ') : ''; }).filter(Boolean).join('; ') + '.' + (bad ? ' Có ' + bad + ' tệp không đọc được.' : '') : 'Chưa đọc được danh sách lớp trong tệp. Excel cần cột Lớp và cột Họ và tên; Word/PDF cần dòng "Lớp 8A" phía trên danh sách.', !n); changed('roster'); draw();
+      say(n ? 'Đã nhận ' + n + ' lớp từ tệp, học sinh xếp đúng lớp và đúng thứ tự trong tệp. Hiện có: ' + GRADES.map(g => { const l = allC.filter(c => inGrade(c, g)); return l.length ? 'khối ' + g + ' – ' + l.join(', ') : ''; }).filter(Boolean).join('; ') + '.' + (bad ? ' Có ' + bad + ' tệp không đọc được.' : '') : 'Chưa đọc được danh sách lớp trong tệp. Excel cần cột Lớp và cột Họ và tên; Word/PDF cần dòng "Lớp 8A" phía trên danh sách.', !n); changed('roster'); draw();
     });
     box.append(row(cls.length > 0, 'Danh sách học sinh khối ' + grade, cls.length ? cls.length + ' lớp, ' + nStu + ' học sinh: ' + cls.join(', ') + '.' : 'Chưa có – tải tệp Excel, CSV, Word hoặc PDF có chữ (một tệp chứa nhiều lớp, nhiều khối cũng được): app tự xếp học sinh vào đúng lớp, giữ đúng thứ tự.',
       h('button', { class: 'btn small' + (cls.length ? '' : ' primary'), type: 'button', onclick: () => rosIn.click() }, cls.length ? 'Tải thêm / thay' : 'Tải lên'), rosIn,
@@ -5128,7 +5158,7 @@ function vWarm() {
   const key = () => ppKey(W.subject, W.grade);
   const lessons = () => { const l = (S.ppct[key()] || []).map(x => x.t); S.lib.filter(p => !p.demo && p.subject === W.subject && String(p.grade) === String(W.grade) && p.lesson).forEach(p => { if (!l.some(t => norm(t) === norm(p.lesson))) l.push(p.lesson); }); return l; };
   const packOf = lesson => S.lib.find(p => !p.demo && p.subject === W.subject && String(p.grade) === String(W.grade) && norm(p.lesson) === norm(lesson));
-  const classes = () => S.roster ? Object.keys(S.roster.classes).filter(c => !W.grade || c.startsWith(W.grade)).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+  const classes = () => S.roster ? Object.keys(S.roster.classes).filter(c => !W.grade || inGrade(c, W.grade)).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
   const body = h('div', { style: { display: 'grid', gap: '18px' } });
 
   // --- chọn môn, khối, lớp, bài (dùng chung cho cả hai thẻ) ---
@@ -5136,9 +5166,9 @@ function vWarm() {
   const customIn = h('input', { type: 'text', id: 'w-custom', placeholder: 'Gõ tên bài', hidden: true, oninput: e => { W.lesson = e.target.value; keep(); }, onchange: () => draw() });
   const clsBox = h('div', { class: 'chips' });
   const fillLessons = () => { const l = lessons(); if (W.lesson && !l.some(t => t === W.lesson)) { customIn.hidden = false; customIn.value = W.lesson; } lessonSel.innerHTML = ''; lessonSel.append(h('option', { value: '' }, l.length ? '— Bấm để chọn bài (' + l.length + ' bài) —' : '— Chưa có danh sách bài —'), ...l.map(t => h('option', { value: t, selected: W.lesson === t }, t)), h('option', { value: '__c', selected: !!W.lesson && !l.includes(W.lesson) }, '✎ Gõ tên bài khác…')); };
-  const fillCls = () => { clsBox.innerHTML = ''; const cs = classes(); if (W.cls && !cs.includes(W.cls)) W.cls = ''; if (!cs.length) return clsBox.append(h('span', { class: 'small muted' }, S.roster ? 'Chọn khối để hiện lớp.' : 'Chưa có danh sách học sinh – tải ở bảng Dữ liệu dùng chung bên dưới.')); cs.forEach(c => clsBox.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': W.cls === c, onclick: () => { W.cls = c; called.clear(); if (!W.grade) { W.grade = c[0]; gradeSel.value = W.grade; fillLessons(); sh.refresh(); } keep(); fillCls(); draw(); } }, c, h('span', { class: 'small', style: { opacity: .7 } }, ' · ' + S.roster.classes[c].length)))); };
+  const fillCls = () => { clsBox.innerHTML = ''; const cs = classes(); if (W.cls && !cs.includes(W.cls)) W.cls = ''; if (!cs.length) return clsBox.append(h('span', { class: 'small muted' }, S.roster ? 'Chọn khối để hiện lớp.' : 'Chưa có danh sách học sinh – tải ở bảng Dữ liệu dùng chung bên dưới.')); cs.forEach(c => clsBox.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': W.cls === c, onclick: () => { W.cls = c; called.clear(); if (!W.grade) { W.grade = gradeOf(c); gradeSel.value = W.grade; fillLessons(); sh.refresh(); } keep(); fillCls(); draw(); } }, c, h('span', { class: 'small', style: { opacity: .7 } }, ' · ' + S.roster.classes[c].length)))); };
   const subBox = h('span', { style: { display: 'grid', gap: '6px' } }); subBox.append(...subjectPicker('w-sub', W.subject, val => { W.subject = val; W.lesson = ''; keep(); fillLessons(); sh.refresh(); draw(); }));
-  const gradeSel = h('select', { id: 'w-grade', onchange: e => { W.grade = e.target.value; W.lesson = ''; keep(); fillLessons(); fillCls(); sh.refresh(); draw(); } }, h('option', { value: '' }, '— Chọn khối —'), ['6', '7', '8', '9'].map(g => h('option', { value: g, selected: String(W.grade) === g }, 'Khối ' + g)));
+  const gradeSel = h('select', { id: 'w-grade', onchange: e => { W.grade = e.target.value; W.lesson = ''; keep(); fillLessons(); fillCls(); sh.refresh(); draw(); } }, h('option', { value: '' }, '— Chọn khối —'), gradeOpts(W.grade));
   const sh = sharedPanel(() => ({ subject: W.subject, grade: W.grade }), () => { fillLessons(); fillCls(); draw(); });
   const tabSeg = h('div', { class: 'seg' }, [['new', 'Khởi động bài mới'], ['old', 'Hỏi bài cũ']].map(([k, t]) => h('button', { type: 'button', 'data-k': k, 'aria-pressed': W.tab === k, onclick: () => { W.tab = k; keep(); tabSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); draw(); } }, t)));
   v.append(h('h1', null, 'Khởi động'), h('p', { class: 'muted' }, 'Chọn lớp và bài một lần; bên dưới là các ý tưởng mở đầu bài mới và các cách gọi học sinh hỏi bài cũ.'),
@@ -5167,7 +5197,7 @@ function vWarm() {
           h('div', null, h('b', null, 'Câu dẫn gợi ý cho bài này'), h('ul', { class: 'warmol' }, open.ask(lesson).map(s => h('li', null, s))), open.eg ? h('div', { class: 'small muted', style: { marginBottom: '10px' } }, h('b', null, 'Ví dụ (Tin học): '), open.eg) : null, timerBox(Math.min(open.min, 5) * 60))),
         g ? h('div', { class: 'note' + (can ? ' ok' : '') }, can ? ['Ý tưởng này chơi được ngay trên màn hình bằng trò "' + g.name + '" với câu hỏi của bài. ', h('button', { class: 'btn primary', onclick: () => go('play', { game: g.id, pack: pk.id }) }, '▶ Chơi "' + g.name + '"')]
           : ['Ý tưởng này có trò "' + g.name + '" trong app, nhưng ' + (W.lesson ? 'bài này chưa có câu hỏi phù hợp. ' : 'thầy cô chưa chọn bài. '), W.lesson ? h('button', { class: 'btn primary', onclick: () => { S.quick = Object.assign({}, S.quick, { subject: W.subject, grade: W.grade, lesson: lessons().includes(W.lesson) ? W.lesson : '__custom', custom: W.lesson, games: [g.id], game: g.id }); LS.set('dh.quick', S.quick); go('home'); } }, 'Tạo câu hỏi cho bài này') : null]) : null,
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => copyText('Tôi là giáo viên THCS, dạy môn ' + (W.subject || '…') + ' lớp ' + (W.grade || '…') + ', bài "' + lesson + '". Hãy soạn nội dung cụ thể cho hoạt động khởi động "' + open.name + '" (' + open.from + '), thời lượng ' + open.min + ' phút, đúng kiến thức sách giáo khoa hiện hành, phù hợp học sinh lớp ' + (W.grade || '…') + '. Cách làm: ' + open.how.join(' ') + ' Trình bày: lời dẫn của giáo viên, nội dung chiếu lên màn hình, đáp án và câu chuyển ý vào bài mới.') }, 'Sao chép yêu cầu để nhờ AI soạn nội dung cụ thể'), h('span', { class: 'small muted' }, 'Dán vào Gemini / ChatGPT để có nội dung chi tiết cho đúng bài này.')));
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => copyText('Tôi là giáo viên ' + (capName(W.grade) || 'phổ thông') + ', dạy môn ' + (W.subject || '…') + ' lớp ' + (W.grade || '…') + ', bài "' + lesson + '". Hãy soạn nội dung cụ thể cho hoạt động khởi động "' + open.name + '" (' + open.from + '), thời lượng ' + open.min + ' phút, đúng kiến thức sách giáo khoa hiện hành, phù hợp học sinh lớp ' + (W.grade || '…') + '. Cách làm: ' + open.how.join(' ') + ' Trình bày: lời dẫn của giáo viên, nội dung chiếu lên màn hình, đáp án và câu chuyển ý vào bài mới.') }, 'Sao chép yêu cầu để nhờ AI soạn nội dung cụ thể'), h('span', { class: 'small muted' }, 'Dán vào Gemini / ChatGPT để có nội dung chi tiết cho đúng bài này.')));
       return body.append(stage);
     }
     let no = 0;
