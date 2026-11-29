@@ -388,6 +388,10 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .gt.busy .gtseg,.gt.busy .gtsel{opacity:.55;pointer-events:none}
 .gtico{border:0;background:rgba(255,255,255,.14);color:#fff;width:40px;height:38px;border-radius:10px;font-size:19px;cursor:pointer}
 .gtico:hover{background:rgba(255,255,255,.26)}
+.gtlist{border:0;background:#fff;color:#1A237E;font-weight:800;font-size:14px;height:38px;padding:0 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.gtlist:hover{background:#FFF59D}
+.gtsec{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.gtrow{display:grid;gap:4px}
 .gtstage{position:relative;flex:1;min-height:0;overflow:hidden}
 .gtcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gtfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
@@ -659,21 +663,59 @@ async function copyText(text, fallbackEl) {
   }
 }
 
-/* ===== Âm thanh tổng hợp (không cần tệp) ===== */
-let AC = null;
+/* ===== Âm thanh tổng hợp bằng Web Audio (không cần tệp, chạy cả khi mất mạng) =====
+   Mỗi nhóm trò có một "giọng" riêng (SND_THEME): show = gameshow (trắc nghiệm, đúng/sai), card = lật thẻ (ghép cặp),
+   letter = gõ chữ (trò chữ, điền khuyết), block = mộc cầm (sắp xếp, phân nhóm), arena = đấu trường (chơi theo đội), calm = công cụ. */
+let AC = null, SND_THEME = 'show';
+function acx() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function tn(f, d, type = 'triangle', v = .16, at = 0, f2 = 0) {
+  const a = acx(), t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .03);
+}
+function nz(d, v = .2, at = 0, hp = 800, lp = 0) {
+  const a = acx(), t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * d)), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v;
+  let node = s.connect(f); if (lp) { const l = a.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; node = node.connect(l); }
+  node.connect(g).connect(a.destination); s.start(t);
+}
+const tnSeq = (fs, type, v, step, len = 1.6) => fs.forEach((f, i) => f && tn(f, step * len, type, v, i * step));
+const clap = (d, n) => { for (let i = 0; i < n; i++) nz(.02 + Math.random() * .05, .1 + Math.random() * .2, Math.random() * d, 1200, 7000); };
+const SND = {
+  ok: { show: () => tnSeq([784, 1047], 'square', .07, .09, 2.5), card: () => tnSeq([1568, 2093, 2637], 'sine', .1, .05, 3), letter: () => { tn(988, .08, 'square', .07); tn(1319, .35, 'square', .07, .08); }, block: () => tnSeq([659, 988], 'sine', .2, .07, 2.5), arena: () => { tnSeq([523, 659, 784], 'sawtooth', .06, .06, 2); clap(.5, 20); }, calm: () => tn(880, .25, 'sine', .12) },
+  bad: { show: () => { tn(140, .45, 'sawtooth', .09); tn(147, .45, 'sawtooth', .07); }, card: () => { nz(.06, .2, 0, 1000); tn(330, .25, 'triangle', .12, .02, 200); }, letter: () => tn(180, .2, 'square', .08, 0, 120), block: () => { tn(220, .12, 'sine', .2); tn(165, .22, 'sine', .16, .1); }, arena: () => tn(420, .7, 'sawtooth', .05, 0, 150), calm: () => tn(260, .3, 'sine', .12, 0, 200) },
+  start: { show: () => tnSeq([392, 523, 659, 784, 1047], 'square', .06, .08, 1.8), card: () => tnSeq([1047, 1319, 1568, 2093], 'sine', .09, .07, 3), letter: () => { for (let i = 0; i < 6; i++) nz(.03, .25, i * .07, 2000, 6000); tn(2093, .5, 'sine', .1, .45); }, block: () => tnSeq([523, 587, 659, 784, 880, 1047], 'sine', .16, .06, 2.5), arena: () => { [0, .2, .4].forEach(a => { tn(80, .15, 'sine', .3, a); nz(.08, .2, a, 60, 400); }); tn(392, .2, 'sawtooth', .08, .6); tn(523, .6, 'sawtooth', .09, .8); }, calm: () => tn(1047, .5, 'sine', .08) },
+  win: { _: () => { tnSeq([523, 659, 784, 1047], 'triangle', .16, .12, 1.4); [523, 659, 784, 1047].forEach(f => tn(f, 1.1, 'triangle', .07, .5)); }, arena: () => { tnSeq([392, 523, 659, 784, 1047], 'sawtooth', .08, .11, 1.5); [523, 659, 784].forEach(f => tn(f, 1.2, 'sawtooth', .05, .55)); clap(2.2, 60); } },
+  cheer: () => { clap(2.5, 80); tnSeq([784, 988, 1175, 1568], 'triangle', .08, .1, 2); },
+  tick: () => { nz(.02, .35, 0, 2500); tn(1800, .03, 'square', .03); },
+  timeup: () => { tn(110, .6, 'sawtooth', .1); tn(116, .6, 'square', .06); },
+  pop: () => { nz(.06, .25, 0, 300, 4000); tn(520, .08, 'sine', .15, 0, 900); },
+  spin: () => { nz(.02, .3, 0, 2000); tn(300, .04, 'square', .04); },
+  flip: () => { nz(.05, .2, 0, 1500, 6000); tn(700, .06, 'sine', .06, 0, 1100); },
+  drop: () => { tn(160, .14, 'sine', .25, 0, 90); nz(.04, .12, 0, 200, 1200); },
+  type: () => nz(.025, .3, 0, 2500, 7000),
+  coin: () => { tn(988, .07, 'square', .06); tn(1319, .3, 'square', .06, .07); }
+};
 function sfx(type) {
   if (!S.sound) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const seq = { ok: [[660, .09], [880, .14]], bad: [[200, .22]], win: [[523, .1], [659, .1], [784, .1], [1046, .25]], tick: [[1200, .03]], pop: [[420, .06]], spin: [[300, .04]] }[type] || [[440, .1]];
-    let t = AC.currentTime;
-    for (const [f, d] of seq) {
-      const o = AC.createOscillator(), g = AC.createGain();
-      o.type = type === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02); t += d * .9;
-    }
-  } catch (e) { }
+  try { const s = SND[type]; if (!s) return tn(440, .1); if (typeof s === 'function') return s(); (s[SND_THEME] || s._ || s.show)(); } catch (e) { }
+}
+// Nhạc nền theo từng nhóm trò: vòng hợp âm C – Am – F – G, nhịp và tiếng nhạc cụ khác nhau; tự dừng khi tạm dừng hay kết thúc
+const MUSIC = {
+  show: { bpm: 124, wave: 'square', v: .022, drum: true }, card: { bpm: 92, wave: 'sine', v: .03 }, letter: { bpm: 108, wave: 'triangle', v: .03 },
+  block: { bpm: 100, wave: 'sine', v: .035 }, arena: { bpm: 132, wave: 'sawtooth', v: .018, drum: true }
+};
+function startMusic(c) {
+  const M = MUSIC[SND_THEME]; if (!M) return;
+  const chords = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]], step = 60 / M.bpm / 2; let i = 0;
+  const id = setInterval(() => {
+    if (c.ended) return clearInterval(id); if (c.paused || !S.sound || !S.music || document.hidden) return;
+    try { const ch = chords[Math.floor(i / 8) % 4], k = i % 8; if (k % 4 === 0) tn(ch[0] / 2, step * 3, 'triangle', M.v * 1.6); tn(ch[[0, 1, 2, 3, 2, 1, 2, 3][k]], step * 1.3, M.wave, M.v); if (M.drum) { if (k % 4 === 0) tn(70, .12, 'sine', .08); if (k % 4 === 2) nz(.04, .03, 0, 5000); } } catch (e) { }
+    i++;
+  }, step * 1000);
+  c._clean.push(() => clearInterval(id));
 }
 
 /* ===== Trạng thái ứng dụng ===== */
@@ -683,11 +725,13 @@ const S = {
   results: LS.get('dh.results', []),
   profile: LS.get('dh.profile', { teacher: '' }),
   logo: LS.get('dh.logo', ''),
-  sound: LS.get('dh.sound', true),
+  sound: LS.get('dh.sound', true), music: LS.get('dh.music', true),
   view: 'home', current: null, shared: null, student: null,
   cloud: { db: null, uid: null, sample: null, downloads: null, checked: false }
 };
 if (!Array.isArray(S.lib) || !S.lib.length) S.lib = [demoPack()];
+// Đổi thương hiệu Kênh Giáo Viên: bỏ logo trường cũ đã lưu trên máy (một lần) để hiện logo KGV
+if (!LS.get('dh.logoKgv', false)) { S.logo = ''; LS.set('dh.logo', ''); LS.set('dh.logoKgv', true); }
 
 /* ===== Khối lớp 1–12 và cấp học ===== */
 const GRADES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
@@ -1547,7 +1591,10 @@ function runGame(stage, def, pack, o) {
     const u = new SpeechSynthesisUtterance([q.textContent].concat(opts).join('. ')); u.lang = 'vi-VN'; if (vi) u.voice = vi; u.rate = 0.95; ss.speak(u);
   } }, 'Đọc to');
   if ('speechSynthesis' in window) c._clean.push(() => window.speechSynthesis.cancel());
-  hudM.append(prog, score, clock, rd, pz, snd, fs);
+  const mus = h('button', { class: 'hb', type: 'button', title: 'Bật/tắt nhạc nền', hidden: def.kind === 'tool', onclick: () => { S.music = !S.music; LS.set('dh.music', S.music); mus.textContent = S.music ? 'Nhạc: bật' : 'Nhạc: tắt'; } }, S.music ? 'Nhạc: bật' : 'Nhạc: tắt');
+  hudM.append(prog, score, clock, rd, pz, snd, mus, fs);
+  // giọng âm thanh theo nhóm trò; trò chơi theo đội dùng giọng đấu trường
+  SND_THEME = c.teams ? 'arena' : ({ q: 'show', tf: 'show', pairs: 'card', words: 'letter', cloze: 'letter', seq: 'block', groups: 'block', tool: 'calm' })[def.kind] || 'show';
   c.arena = h('div', { class: 'arena' });
   stage.innerHTML = ''; stage.append(h('div', { class: 'hud' }, h('div', { class: 't' }, def.name), hudM), c.arena, veil);
   c.hud = ({ progress, points, timeText } = {}) => {
@@ -1565,7 +1612,7 @@ function runGame(stage, def, pack, o) {
     let left = sec, stopped = false; const i = bar && bar.querySelector('i');
     const upd = () => { if (i) i.style.width = (100 * left / sec) + '%'; };
     upd();
-    const stopT = c.every(250, () => { if (stopped) return; left -= .25; upd(); if (left <= 5 && Math.abs(left - Math.round(left)) < .01 && left > 0) sfx('tick'); if (left <= 0) { stopped = true; stopT(); onEnd && onEnd(); } });
+    const stopT = c.every(250, () => { if (stopped) return; left -= .25; upd(); if (left <= 5 && Math.abs(left - Math.round(left)) < .01 && left > 0) sfx('tick'); if (left <= 0) { stopped = true; stopT(); sfx('timeup'); onEnd && onEnd(); } });
     return { stop() { stopped = true; stopT(); }, add(s) { left = Math.min(sec, left + s); upd(); }, left: () => left };
   };
   // đội chơi
@@ -1603,6 +1650,8 @@ function runGame(stage, def, pack, o) {
     return { btns, finish, timer, hide: idx => idx.forEach(i => { btns[i].disabled = true; btns[i].classList.add('dim'); }) };
   };
   c.end = (extra = {}) => endGame(c, extra);
+  // tiếng mở đầu và nhạc nền (bài kiểm tra của học sinh thì không bật nhạc nền)
+  if (def.kind !== 'tool') { sfx('start'); if (!(student && sh && sh.mode === 'test')) c.after(1200, () => startMusic(c)); }
   try { def.play(c); } catch (e) { console.error(e); c.arena.innerHTML = ''; c.arena.append(h('div', { class: 'center' }, h('p', null, 'Trò chơi gặp lỗi với dữ liệu này: ' + e.message))); }
 }
 async function endGame(c, extra) {
@@ -1611,7 +1660,7 @@ async function endGame(c, extra) {
   const ratio = extra.ratio != null ? clamp(extra.ratio, 0, 1) : (n ? ok / n : 0);
   const scale = +c.pack.scale || 10, sec = (Date.now() - c.t0) / 1000;
   const scoreV = Math.round(ratio * scale * 100) / 100;
-  sfx('win');
+  sfx('win'); if (c.teams || ratio >= .8) setTimeout(() => sfx('cheer'), 800);
   const a = c.arena; a.innerHTML = '';
   const res = h('div', { class: 'res pop' });
   if (c.teams && !extra.solo) {
@@ -2862,7 +2911,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1049';
+const BUILD = '2026.11.29-1055';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -5713,36 +5762,67 @@ function vGoiTen() {
   const dSeg = seg(GT_DUR, () => G.dur, v => { G.dur = v; save(); });
   const sndBtn = h('button', { type: 'button', class: 'gtico', title: 'Bật/tắt âm thanh', onclick: () => { G.sound = !G.sound; GA.on = G.sound; save(); sndBtn.textContent = G.sound ? '🔊' : '🔇'; } }, G.sound ? '🔊' : '🔇');
   const fsBtn = h('button', { type: 'button', class: 'gtico', title: 'Toàn màn hình', onclick: () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else root.requestFullscreen?.().catch(() => toast('Trình duyệt không cho toàn màn hình')); } }, '⛶');
-  const setBtn = h('button', { type: 'button', class: 'gtico', title: 'Danh sách lớp, lượt đã gọi', onclick: () => drawer(true) }, '⚙');
+  const setBtn = h('button', { type: 'button', class: 'gtlist', title: 'Chọn lớp, tải tệp hoặc dán danh sách; xem các bạn đã lên bảng', onclick: () => drawer(true) }, '📋 Danh sách lớp');
   fillCls();
-  root.append(h('div', { class: 'gtbar' }, h('b', { class: 'gtttl' }, 'HỎI BÀI CŨ'), clsSel, games, h('span', { class: 'gtsp' }), sndBtn, fsBtn, setBtn),
+  root.append(h('div', { class: 'gtbar' }, h('b', { class: 'gtttl' }, 'HỎI BÀI CŨ'), clsSel, setBtn, games, h('span', { class: 'gtsp' }), sndBtn, fsBtn),
     stage, h('div', { class: 'gtfoot' }, h('div', { class: 'gtfl' }, status, h('span', { class: 'small', style: { opacity: .7 } }, 'Phím cách = Gọi tên')), goBtn, h('div', { class: 'gtfr' }, nSeg, dSeg)));
 
-  // --- ngăn kéo cài đặt danh sách ---
+  // --- ngăn kéo danh sách lớp: 1) chọn lớp đã tải  2) tải tệp  3) dán danh sách ---
+  // Tệp không ghi mã lớp (chỉ có cột họ tên): đọc chữ trong tệp rồi lấy từng dòng tên
+  async function fileNames(f) {
+    if (/\.(docx|pdf|pptx|md)$/i.test(f.name)) return gtParse(await extractText(f));
+    if (/\.(csv|txt)$/i.test(f.name)) return gtParse((await readFileText(f)).replace(/^﻿/, '').replace(/[,;]/g, '\t'));
+    const XLSX = await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'XLSX'), wb = XLSX.read(await readFileBuf(f), { type: 'array' });
+    return gtParse(wb.SheetNames.map(sn => XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' }).map(r => r.map(c => String(c).trim()).join('\t')).join('\n')).join('\n'));
+  }
   function drawer(open) {
     root.querySelectorAll('.gtdrawer').forEach(d => d.remove()); if (!open) return;
-    const d = h('div', { class: 'gtdrawer' }), body = h('div', { class: 'gtdbody' });
+    const d = h('div', { class: 'gtdrawer' }), body = h('div', { class: 'gtdbody' }), msg = h('div', { class: 'small' });
     const closeD = () => { d.remove(); fillCls(); mount(); };
+    const pickCls = k => { if (busy) return; G.cur = k; save(); fillCls(); closeD(); };
+    const fileIn = h('input', { type: 'file', accept: '.xlsx,.xls,.csv,.txt,.docx,.pdf,.pptx', multiple: true, hidden: true, onchange: async e => {
+      const fs = [...e.target.files]; e.target.value = ''; let first = '', nR = 0, nO = 0; const bad = [];
+      for (const f of fs) {
+        msg.textContent = 'Đang đọc ' + f.name + '…';
+        try {
+          const r = await rosterFromFile(f), ks = Object.keys(r).filter(c => gradeOf(c) && (r[c] || []).length);
+          if (ks.length) { S.roster = S.roster && S.roster.classes ? S.roster : { classes: {}, year: '2026-2027', history: [] }; ks.forEach(c => { S.roster.classes[c] = r[c]; first = first || 'r:' + c; nR++; }); saveRoster(); continue; }
+          const l = await fileNames(f); if (!l.length) { bad.push(f.name); continue; }
+          let n = f.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Lớp mới'; while (G.own[n] && G.own[n].join() !== l.join()) n += ' (mới)';
+          G.own[n] = l; first = first || 'o:' + n; nO++;
+        } catch (err) { bad.push(f.name); }
+      }
+      if (first) { G.cur = first; save(); fillCls(); }
+      msg.textContent = (nR ? 'Đã nhận ' + nR + ' lớp (dùng chung với trang Lớp học). ' : '') + (nO ? 'Đã thêm ' + nO + ' danh sách theo tên tệp. ' : '') + (bad.length ? 'Không đọc được: ' + bad.join(', ') + '.' : '') || 'Chưa đọc được tên nào.';
+      paint(); if (first) toast('Đã chọn ' + label(G.cur) + ' (' + all().length + ' học sinh)');
+    } });
     function paint() {
       body.innerHTML = '';
-      const isOwn = G.cur.startsWith('o:'), name = G.cur.slice(2), ta = h('textarea', { rows: 8, placeholder: 'Dán danh sách, mỗi dòng một tên.\nVí dụ:\n1. Nguyễn Văn An\n02 - Trần Thị Bình\n(chép thẳng từ Word, Excel đều được)' }), nm = h('input', { type: 'text', placeholder: 'Tên lớp, ví dụ 8A' });
-      const c = called();
+      const isOwn = G.cur.startsWith('o:'), name = G.cur.slice(2), c = called(), rc = rosterCls();
+      const ta = h('textarea', { rows: 6, placeholder: 'Dán danh sách, mỗi dòng một tên.\nVí dụ:\n1. Nguyễn Văn An\n02 - Trần Thị Bình\n(chép thẳng từ Word, Excel đều được)' }), nm = h('input', { type: 'text', placeholder: 'Tên lớp, ví dụ 8A' });
+      const chip = (k, t, n) => h('button', { type: 'button', class: 'chip', 'aria-pressed': G.cur === k, onclick: () => pickCls(k) }, t, h('span', { class: 'small', style: { opacity: .7 } }, ' · ' + n));
       body.append(
-        h('h3', null, 'Lớp đang chọn: ' + label(G.cur)),
-        h('div', { class: 'small muted' }, all().length + ' học sinh · ' + (isOwn ? 'danh sách dán riêng (lưu trên máy này)' : 'lấy từ trang Lớp học – sửa danh sách ở trang đó')),
-        h('label', { class: 'gtchk' }, h('input', { type: 'checkbox', checked: G.norep || null, onchange: e => { G.norep = e.target.checked; save(); paint(); } }), ' Không gọi trùng (bạn đã lên bảng không bị gọi lại)'),
-        h('div', null, h('b', null, 'Đã lên bảng (' + c.length + ')'), c.length ? h('div', { class: 'gtcalled' }, c.map(n => h('span', { class: 'gtpill' }, n, h('button', { type: 'button', title: 'Khôi phục bạn này', onclick: () => { setCalled(called().filter(x => x !== n)); paint(); } }, '↺')))) : h('div', { class: 'small muted' }, 'Chưa gọi bạn nào.'),
-          h('div', { class: 'row' }, h('button', { class: 'btn', disabled: !c.length || null, onclick: () => { if (confirm('Làm mới toàn bộ lượt gọi của ' + label(G.cur) + '?')) { setCalled([]); paint(); } } }, '🔄 Làm mới lượt gọi'))),
-        h('hr'),
-        isOwn ? h('div', { class: 'gtform' }, h('b', null, 'Sửa danh sách "' + name + '"'), (() => { ta.value = all().join('\n'); return ta; })(),
-          h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { const l = gtParse(ta.value); if (!l.length) return toast('Chưa đọc được tên nào'); G.own[name] = l; save(); toast('Đã lưu ' + l.length + ' học sinh'); paint(); } }, 'Lưu danh sách'),
-            h('button', { class: 'btn danger', onclick: () => { if (!confirm('Xóa danh sách "' + name + '"? Thao tác này không hoàn tác được.')) return; delete G.own[name]; const a = calledAll(); delete a[G.cur]; LS.set('dh.gt.called', a); G.cur = allKeys()[0] || ''; if (!G.cur) { G.own = { 'Lớp mẫu': GT_SAMPLE.slice() }; G.cur = 'o:Lớp mẫu'; } save(); fillCls(); paint(); } }, 'Xóa danh sách này'))) : null,
-        h('div', { class: 'gtform' }, h('b', null, 'Thêm lớp mới (dán danh sách)'), nm, (() => { const t2 = h('textarea', { rows: 6, placeholder: ta.placeholder }); nm._ta = t2; return t2; })(),
-          h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { const n = nm.value.trim().slice(0, 30), l = gtParse(nm._ta.value); if (!n) return toast('Nhập tên lớp'); if (!l.length) return toast('Chưa đọc được tên nào'); G.own[n] = l; G.cur = 'o:' + n; save(); fillCls(); toast('Đã thêm lớp ' + n + ' (' + l.length + ' học sinh)'); paint(); } }, '+ Thêm lớp'))),
-        rosterCls().length ? null : h('div', { class: 'small muted' }, 'Mẹo: tải danh sách lớp ở trang "Lớp học" một lần thì các lớp tự hiện ở ô chọn lớp, không phải dán lại.'));
+        h('section', { class: 'gtsec' }, h('b', null, '① Chọn lớp đã có'),
+          rc.length ? GRADES.filter(g => rc.some(x => inGrade(x, g))).map(g => h('div', { class: 'gtrow' }, h('span', { class: 'small muted' }, 'Khối ' + g), h('div', { class: 'chips' }, rc.filter(x => inGrade(x, g)).map(x => chip('r:' + x, x, S.roster.classes[x].length)))))
+            : h('div', { class: 'small muted' }, 'Chưa có lớp nào ở trang Lớp học. Tải tệp ở mục ② bên dưới là dùng được ngay ở mọi trang.'),
+          rc.filter(x => !gradeOf(x)).length ? h('div', { class: 'chips' }, rc.filter(x => !gradeOf(x)).map(x => chip('r:' + x, x, S.roster.classes[x].length))) : null,
+          Object.keys(G.own).length ? h('div', { class: 'gtrow' }, h('span', { class: 'small muted' }, 'Danh sách dán riêng'), h('div', { class: 'chips' }, Object.keys(G.own).map(x => chip('o:' + x, x, G.own[x].length)))) : null),
+        h('section', { class: 'gtsec' }, h('b', null, '② Tải tệp danh sách lớp'),
+          h('div', { class: 'small muted' }, 'Excel, CSV, Word, PDF có chữ, PowerPoint, .txt. Một tệp nhiều lớp thì app tự tách đúng lớp (cần cột Lớp, hoặc dòng "Lớp 8A"); tệp chỉ có cột họ tên thì lấy tên tệp làm tên lớp.'),
+          h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => fileIn.click() }, '📂 Chọn tệp trên máy'), fileIn), msg),
+        h('section', { class: 'gtsec' }, h('b', null, '③ Dán danh sách'), nm, ta,
+          h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { const n = nm.value.trim().slice(0, 30), l = gtParse(ta.value); if (!n) return toast('Nhập tên lớp'); if (!l.length) return toast('Chưa đọc được tên nào'); G.own[n] = l; G.cur = 'o:' + n; save(); fillCls(); toast('Đã thêm lớp ' + n + ' (' + l.length + ' học sinh)'); paint(); } }, '+ Thêm lớp'))),
+        h('section', { class: 'gtsec' }, h('b', null, 'Lớp đang chọn: ' + label(G.cur) + ' · ' + all().length + ' học sinh'),
+          h('label', { class: 'gtchk' }, h('input', { type: 'checkbox', checked: G.norep || null, onchange: e => { G.norep = e.target.checked; save(); paint(); } }), ' Không gọi trùng (bạn đã lên bảng không bị gọi lại)'),
+          h('div', null, h('b', null, 'Đã lên bảng (' + c.length + ')'), c.length ? h('div', { class: 'gtcalled' }, c.map(n => h('span', { class: 'gtpill' }, n, h('button', { type: 'button', title: 'Khôi phục bạn này', onclick: () => { setCalled(called().filter(x => x !== n)); paint(); } }, '↺')))) : h('div', { class: 'small muted' }, 'Chưa gọi bạn nào.')),
+          h('div', { class: 'row' }, h('button', { class: 'btn', disabled: !c.length || null, onclick: () => { if (confirm('Làm mới toàn bộ lượt gọi của ' + label(G.cur) + '?')) { setCalled([]); paint(); } } }, '🔄 Làm mới lượt gọi')),
+          isOwn ? h('details', { class: 'adv' }, h('summary', null, 'Sửa hoặc xóa danh sách "' + name + '"'), h('div', { class: 'gtform' }, (() => { const t2 = h('textarea', { rows: 8 }); t2.value = all().join('\n'); return h('div', { class: 'gtform' }, t2,
+            h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { const l = gtParse(t2.value); if (!l.length) return toast('Chưa đọc được tên nào'); G.own[name] = l; save(); toast('Đã lưu ' + l.length + ' học sinh'); paint(); } }, 'Lưu danh sách'),
+              h('button', { class: 'btn danger', onclick: () => { if (!confirm('Xóa danh sách "' + name + '"? Thao tác này không hoàn tác được.')) return; delete G.own[name]; const a = calledAll(); delete a[G.cur]; LS.set('dh.gt.called', a); G.cur = allKeys()[0] || ''; if (!G.cur) { G.own = { 'Lớp mẫu': GT_SAMPLE.slice() }; G.cur = 'o:Lớp mẫu'; } save(); fillCls(); paint(); } }, 'Xóa danh sách này'))); })()))
+            : h('div', { class: 'small muted' }, 'Lớp này lấy từ trang Lớp học – sửa danh sách ở trang đó.')));
     }
     paint();
-    d.append(h('div', { class: 'gtdhead' }, h('b', null, '⚙ Danh sách lớp'), h('button', { class: 'gtico', onclick: closeD }, '✕')), body);
+    d.append(h('div', { class: 'gtdhead' }, h('b', null, '📋 Danh sách lớp'), h('button', { class: 'gtico', onclick: closeD }, '✕')), body);
     d.addEventListener('click', e => e.stopPropagation());
     root.append(d);
   }
@@ -5751,6 +5831,8 @@ function vGoiTen() {
   document.addEventListener('keydown', key);
   let rz = 0; const ro = new ResizeObserver(() => { if (!root.isConnected) return ro.disconnect(); clearTimeout(rz); rz = setTimeout(() => { if (!busy && game && (G.game === 'slot' || G.game === 'gift')) game.refresh(); }, 200); }); ro.observe(stage);
   mount();
+  // Lần đầu, chưa có lớp nào ở trang Lớp học: mở sẵn ngăn danh sách để thầy cô chọn, tải hoặc dán
+  if (!rosterCls().length && !LS.get('dh.gt.seen', false)) { LS.set('dh.gt.seen', true); setTimeout(() => { if (root.isConnected) drawer(true); }, 400); }
   return h('div', { class: 'view gtview' }, root);
 }
 
