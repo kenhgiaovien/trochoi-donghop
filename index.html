@@ -379,6 +379,7 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .exstr span{color:var(--s-dim)}
 .exnote{font-size:14px;color:var(--s-dim)}
 .exsel{display:flex;flex-wrap:wrap;gap:6px}
+.excnt{width:64px;display:inline-block;text-align:center;font-weight:800;padding:4px 6px;margin-right:2px}
 .exwrap{display:grid;gap:10px;height:100%;min-height:0}
 .exhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:700}
 .exhead>span:nth-child(2){flex:1;color:var(--s-dim)}
@@ -763,6 +764,9 @@ const S = {
   cloud: { db: null, uid: null, sample: null, downloads: null, checked: false }
 };
 if (!Array.isArray(S.lib) || !S.lib.length) S.lib = [demoPack()];
+// Tỉ lệ cấp độ tư duy theo CV 23/SGD&ĐT-GDTrH (03/01/2025) và CV 3512/SGD&ĐT-GDTrH (21/11/2025): Biết 40 – Hiểu 30 – Vận dụng 30.
+// Bài còn để tỉ lệ mặc định cũ 40/40/20 thì chuyển sang tỉ lệ mới; bài giáo viên đã tự chỉnh thì giữ nguyên.
+S.lib.forEach(p => { const l = p && p.levels; if (l && +l.nb === 40 && +l.th === 40 && +l.vd === 20) p.levels = { nb: 40, th: 30, vd: 30 }; });
 // Đổi thương hiệu Kênh Giáo Viên: bỏ logo trường cũ đã lưu trên máy (một lần) để hiện logo KGV
 if (!LS.get('dh.logoKgv', false)) { S.logo = ''; LS.set('dh.logo', ''); LS.set('dh.logoKgv', true); }
 
@@ -789,7 +793,7 @@ function newPack() {
   return {
     id: uid(), title: '', subject: '', grade: '', classes: [], lesson: '', periods: 1, period: 'Một tiết', purpose: 'Luyện tập',
     form: 'Cá nhân', mode: 'Trực tiếp', teacher: S.profile.teacher || '', nq: 10, time: 20, scale: 10,
-    levels: { nb: 40, th: 40, vd: 20 }, shuffleQ: true, shuffleA: true, feedback: 'Ngay sau câu', attempts: 'Nhiều lần',
+    levels: { nb: 40, th: 30, vd: 30 }, shuffleQ: true, shuffleA: true, feedback: 'Ngay sau câu', attempts: 'Nhiều lần',
     tabWatch: true, tabLimit: 3, look: 'board', due: '', pages: '', draft: false, status: 'Nháp',
     src: { q: '', pairs: '', words: '', keyword: '', seq: '', groups: '', tf: '', cloze: '' }, updatedAt: Date.now()
   };
@@ -1447,7 +1451,7 @@ function vEditor(id) {
           fld('Số lần làm', sel('attempts', ['1 lần', '2 lần', '3 lần', 'Nhiều lần'])),
           fld('Chủ đề giao diện', h('select', { id: 'f-look', onchange: e => set('look', e.target.value) }, Object.entries(LOOKS).map(([k, v]) => h('option', { value: k, selected: p.look === k }, v)))),
           fld('Thời hạn (giao về nhà)', h('input', { type: 'date', id: 'f-due', value: p.due, onchange: e => set('due', e.target.value) }))),
-        h('div', { class: 'fgrid' }, fld('Nhận biết %', lv('nb')), fld('Thông hiểu %', lv('th')), fld('Vận dụng %', lv('vd'))),
+        h('div', { class: 'fgrid' }, fld('Biết %', lv('nb')), fld('Hiểu %', lv('th')), fld('Vận dụng %', lv('vd'))),
         h('div', { class: 'row' },
           h('label', { class: 'row small' }, h('input', { type: 'checkbox', id: 'f-sq', checked: p.shuffleQ, onchange: e => p.shuffleQ = e.target.checked }), 'Đảo thứ tự câu'),
           h('label', { class: 'row small' }, h('input', { type: 'checkbox', id: 'f-sa', checked: p.shuffleA, onchange: e => p.shuffleA = e.target.checked }), 'Đảo vị trí đáp án'),
@@ -2189,13 +2193,13 @@ function buildPrompt(pk, only, texts, hasMat) {
   // THPT: soạn thêm Phần II (Đúng/Sai 4 ý) và Phần III (trả lời ngắn) theo định dạng đề thi từ 2025
   const thpt = capOf(pk.grade) === 'thpt';
   const keys = only ? [only] : ['q', 'pairs', 'words', 'keyword', 'seq', 'groups', 'tf', 'cloze'].concat(thpt ? ['ds', 'tl'] : []);
-  const lv = pk.levels || { nb: 40, th: 40, vd: 20 };
+  const lv = pk.levels || { nb: 40, th: 30, vd: 30 };
   // Cấp học theo khối: lời lẽ, độ dài câu và độ khó hợp lứa tuổi
   const cap = capName(pk.grade) || 'phổ thông', gNum = +pk.grade || 0;
   const age = { th: 'Học sinh tiểu học (6–11 tuổi): câu ngắn, từ ngữ quen thuộc, ví dụ gần gũi đời sống của các em; không dùng thuật ngữ hay kiến thức vượt chương trình tiểu học.' + (gNum && gNum <= 2 ? ' Lớp ' + gNum + ' mới tập đọc: mỗi câu hỏi và mỗi phương án thật ngắn (khoảng dưới 12 chữ), tránh từ khó, tránh câu phủ định.' : ''), thcs: 'Học sinh THCS (11–15 tuổi).', thpt: 'Học sinh THPT (15–18 tuổi): dùng đúng thuật ngữ chuyên môn; câu Vận dụng nên gắn tình huống thực tế, bám định hướng đề thi tốt nghiệp THPT từ năm 2025.' }[capOf(pk.grade)] || '';
   return `Bạn là giáo viên cốt cán cấp ${cap} Việt Nam, soạn nội dung trò chơi học tập theo Chương trình GDPT 2018.
 ${age ? 'ĐỐI TƯỢNG: ' + age + '\n' : ''}THÔNG TIN BÀI: Cấp ${cap}. Môn: ${pk.subject || '(chưa ghi)'}. Khối lớp: ${pk.grade || '(chưa ghi)'}. Bài: ${pk.lesson || pk.title || '(chưa ghi)'}. Số tiết của bài: ${pk.periods || 1}. Phạm vi cần soạn: ${pk.period || 'Toàn bài'}. Mục đích: ${pk.purpose || 'Luyện tập'}. ${pk.pages ? 'Bám sát các trang/mục: ' + pk.pages + '.' : ''}${pk.note ? ' LƯU Ý THÊM CỦA GIÁO VIÊN (phải làm theo): ' + String(pk.note).slice(0, 600) + '.' : ''}
-Tỉ lệ mức độ câu trắc nghiệm: Nhận biết ${lv.nb}%, Thông hiểu ${lv.th}%, Vận dụng ${lv.vd}%.
+Tỉ lệ cấp độ tư duy của câu trắc nghiệm: Biết ${lv.nb}%, Hiểu ${lv.th}%, Vận dụng ${lv.vd}% (khóa "level": NB = Biết, TH = Hiểu, VD = Vận dụng).
 ${hasMat ? 'CHỈ dùng kiến thức có trong tài liệu dưới đây (và tệp/ảnh đính kèm nếu có). Không thêm kiến thức ngoài phạm vi tài liệu.' : 'KHÔNG có tài liệu: soạn theo kiến thức phổ thông chuẩn của sách giáo khoa hiện hành, KHÔNG nêu số trang SGK, ghi rõ trong "check" rằng đây là bản nháp chưa đối chiếu SGK.'}
 Yêu cầu chất lượng: chính xác tuyệt đối về kiến thức, tiếng Việt chuẩn, không đáp án kép, không câu mơ hồ, phương án nhiễu hợp lí, không trùng lặp, phù hợp lứa tuổi.
 Chỉ trả về MỘT đối tượng JSON hợp lệ (không lời dẫn, không giải thích ngoài JSON) gồm các khóa: ${keys.join(', ')}, "check".
@@ -2205,7 +2209,7 @@ Mẫu: {"q":[{"q":"câu hỏi","options":["A","B","C","D"],"correct":[0],"explai
 "tf":[{"s":"nhận định","v":true}], "cloze":"đoạn văn có [từ cần điền] trong ngoặc vuông",${keys.includes('ds') ? `
 "ds":[{"q":"câu dẫn (tình huống, đoạn tư liệu, thí nghiệm, bảng số liệu…)","items":[{"s":"ý a","v":true},{"s":"ý b","v":false},{"s":"ý c","v":true},{"s":"ý d","v":false}],"explain":"giải thích ngắn từng ý"}],` : ''}${keys.includes('tl') ? `
 "tl":[{"q":"câu hỏi có đáp số","answer":"1,5","explain":"lời giải ngắn"}],` : ''} "check":["điều giáo viên cần kiểm tra lại"]}
-Số lượng: q đúng ${pk.nq || 10} câu (4 phương án, "correct" là chỉ số bắt đầu từ 0, có thể có câu nhiều đáp án đúng); pairs 6–8; words 6–10 (mỗi từ 2–14 chữ cái khi bỏ dấu và khoảng trắng); keyword 4–8 chữ cái không dấu, mỗi chữ cái có mặt trong ít nhất một từ ở words; seq 4–6 (chỉ khi nội dung có trình tự thật, nếu không trả []); groups 2–3 nhóm × 3–4 mục; tf 6–8 (khoảng một nửa sai); cloze 3–5 chỗ trống.${keys.includes('ds') ? ' ds 4 câu theo dạng Phần II đề thi tốt nghiệp THPT 2025: mỗi câu một câu dẫn và ĐÚNG 4 ý a, b, c, d; mỗi ý là một nhận định có "v" true (đúng) hoặc false (sai), mỗi câu có cả ý đúng lẫn ý sai; ý a, b ở mức Nhận biết – Thông hiểu, ý c, d ở mức Vận dụng.' : ''}${keys.includes('tl') ? ' tl 6 câu theo dạng Phần III (trả lời ngắn): đáp án là MỘT số viết tối đa 4 kí tự gồm chữ số, dấu "-" và dấu ","; nếu kết quả lẻ phải ghi rõ trong câu hỏi cách làm tròn (VD: làm tròn đến hàng phần mười). Với môn không tính toán, hỏi các số liệu, mốc năm, số lượng có trong bài.' : ''}
+Số lượng: q đúng ${pk.nq || 10} câu (4 phương án, "correct" là chỉ số bắt đầu từ 0, có thể có câu nhiều đáp án đúng); pairs 6–8; words 6–10 (mỗi từ 2–14 chữ cái khi bỏ dấu và khoảng trắng); keyword 4–8 chữ cái không dấu, mỗi chữ cái có mặt trong ít nhất một từ ở words; seq 4–6 (chỉ khi nội dung có trình tự thật, nếu không trả []); groups 2–3 nhóm × 3–4 mục; tf 6–8 (khoảng một nửa sai); cloze 3–5 chỗ trống.${keys.includes('ds') ? ' ds 4 câu theo dạng Phần II đề thi tốt nghiệp THPT 2025: mỗi câu một câu dẫn và ĐÚNG 4 ý a, b, c, d; mỗi ý là một nhận định có "v" true (đúng) hoặc false (sai), mỗi câu có cả ý đúng lẫn ý sai; ý a, b ở mức Biết – Hiểu, ý c, d ở mức Vận dụng.' : ''}${keys.includes('tl') ? ' tl 6 câu theo dạng Phần III (trả lời ngắn): đáp án là MỘT số viết tối đa 4 kí tự gồm chữ số, dấu "-" và dấu ","; nếu kết quả lẻ phải ghi rõ trong câu hỏi cách làm tròn (VD: làm tròn đến hàng phần mười). Với môn không tính toán, hỏi các số liệu, mốc năm, số lượng có trong bài.' : ''}
 ${texts ? '\nTÀI LIỆU:\n' + texts.slice(0, 60000) : ''}`;
 }
 function applyAI(pk, o) {
@@ -3050,7 +3054,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1107';
+const BUILD = '2026.11.29-1130';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -3657,8 +3661,9 @@ function sharedPanel(getSG, onChange) {
 /* ===== Biểu mẫu soạn từng câu trắc nghiệm (trang Tạo trò chơi) =====
    Dữ liệu vẫn lưu ở dạng chữ như cũ:  Câu hỏi | *Đúng | Sai // Giải thích {NB}
    nên mọi trò chơi, link đã giao và mục "Nhập nhanh nhiều câu" không thay đổi. */
-const LEVELS = { NB: 'Nhận biết', TH: 'Thông hiểu', VD: 'Vận dụng' };
-const levelOf = s => { s = String(s || ''); return /nhận biết|^nb$/i.test(s.trim()) ? 'NB' : /thông hiểu|^th$/i.test(s.trim()) ? 'TH' : /vận dụng|^vd$/i.test(s.trim()) ? 'VD' : ''; };
+// Cấp độ tư duy theo CV 23/SGD&ĐT (2025): Biết – Hiểu – Vận dụng (mã cũ NB/TH/VD giữ nguyên trong dữ liệu)
+const LEVELS = { NB: 'Biết', TH: 'Hiểu', VD: 'Vận dụng' };
+const levelOf = s => { s = String(s || ''); return /nhận biết|^biết$|^nb$/i.test(s.trim()) ? 'NB' : /thông hiểu|^hiểu$|^th$/i.test(s.trim()) ? 'TH' : /vận dụng|^vd$/i.test(s.trim()) ? 'VD' : ''; };
 function maskMath(s) { const st = []; return [String(s).replace(MATH_RE, m => { st.push(m); return '' + (st.length - 1) + ''; }), x => String(x).replace(/(\d+)/g, (_, i) => st[+i])]; }
 
 // Mức độ nằm cuối phần giải thích, trong ngoặc nhọn; tách ra để không hiện trong trò chơi
@@ -3696,7 +3701,7 @@ function attachQForm(v) {
   };
   const stats = () => {
     const n = items.length, c = k => items.filter(it => it.lv === k).length, bad = items.filter(it => problems(it).length).length;
-    stat.innerHTML = ''; stat.append(n + ' câu · Nhận biết ' + c('NB') + ' · Thông hiểu ' + c('TH') + ' · Vận dụng ' + c('VD') + (c('') ? ' · chưa gắn mức độ ' + c('') : ''), bad ? h('b', { style: { color: 'var(--bad)' } }, ' · ' + bad + ' câu cần sửa') : h('b', { style: { color: 'var(--ok)' } }, n ? ' · không có lỗi' : ''));
+    stat.innerHTML = ''; stat.append(n + ' câu · Biết ' + c('NB') + ' · Hiểu ' + c('TH') + ' · Vận dụng ' + c('VD') + (c('') ? ' · chưa gắn mức độ ' + c('') : ''), bad ? h('b', { style: { color: 'var(--bad)' } }, ' · ' + bad + ' câu cần sửa') : h('b', { style: { color: 'var(--ok)' } }, n ? ' · không có lỗi' : ''));
   };
   const push = () => { last = serialize(); ta.value = last; ta.dispatchEvent(new Event('input', { bubbles: true })); stats(); };
   const blank = () => ({ q: '', opts: [{ t: '', ok: false }, { t: '', ok: false }, { t: '', ok: false }, { t: '', ok: false }], ex: '', lv: '' });
@@ -4750,12 +4755,14 @@ pregame = function (stage, def, pack, student) {
       h('div', null, h('button', { class: 'sbtn go', style: { fontSize: '22px', padding: '14px 44px' }, onclick: () => runGame(stage, def, pack, { teams: M.teams ? M.names.slice(0, M.teams).map(n => ({ name: n, score: 0 })) : null, time: timed ? M.time : (+pack.time || 20), student: false }) }, 'BẮT ĐẦU')))));
 };
 
-/* ===== Đề thi định dạng tốt nghiệp THPT từ năm 2025 =====
-   Phần I: trắc nghiệm 4 phương án (0,25 điểm/câu).
-   Phần II: Đúng/Sai 4 ý a–d; đúng 1 ý 0,1 điểm, 2 ý 0,25, 3 ý 0,5, cả 4 ý 1 điểm.
-   Phần III: trả lời ngắn (0,25 điểm/câu; môn Toán 0,5 điểm/câu).
-   Số câu mỗi phần theo môn; bài có ít câu hơn thì lấy hết, điểm quy về thang 10 theo số câu thực có. */
-KINDS.exam = 'Đề thi 2025'; KIND_SRC.exam = 'Trắc nghiệm, Đúng/Sai 4 ý, Trả lời ngắn';
+/* ===== Đề thi và phần trắc nghiệm đề kiểm tra =====
+   Hai cấu trúc:
+   1) "tn": ôn thi tốt nghiệp THPT từ 2025 (QĐ 764/QĐ-BGDĐT): Phần I 0,25 điểm/câu; Phần II đúng 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1 điểm;
+      Phần III 0,25 điểm/câu (Toán 0,5). Điểm quy về thang 10 theo số câu thực có.
+   2) "dk": phần trắc nghiệm của đề kiểm tra định kì theo CV 23/SGD&ĐT-GDTrH Nghệ An (03/01/2025), CV 3512/SGD&ĐT-GDTrH (21/11/2025):
+      THPT trắc nghiệm khoảng 70% điểm, mỗi đề 02 câu Đúng/Sai và 02 câu trả lời ngắn; THCS trắc nghiệm 30–40%, mỗi đề 01 câu Đúng/Sai, 01 câu trả lời ngắn.
+      Phần tự luận giáo viên chấm riêng; app ghi số điểm trắc nghiệm đạt được trên thang 10 của cả đề. */
+KINDS.exam = 'Đề thi, kiểm tra'; KIND_SRC.exam = 'Trắc nghiệm, Đúng/Sai 4 ý, Trả lời ngắn';
 const DS_PTS = [0, .1, .25, .5, 1];
 function examStruct(subject) {
   const s = norm(subject);
@@ -4764,38 +4771,56 @@ function examStruct(subject) {
   if (/lịch sử|kinh tế|pháp luật|công dân|tin học|công nghệ/.test(s)) return { n: [24, 4, 0], p3: .25, min: 50 };
   return { n: [18, 4, 6], p3: .25, min: 50 };
 }
+// Số câu gợi ý cho phần trắc nghiệm đề định kì (CV 23 không quy định số câu từng môn; giáo viên sửa được ở màn mở đầu)
+function periodicStruct(subject, grade) {
+  const s = norm(subject), thpt = capOf(grade) === 'thpt';
+  if (/tiếng anh|anh văn|ngoại ngữ/.test(s)) return { n: thpt ? [28, 0, 0] : [26, 0, 0], p3: .25, min: thpt ? 60 : 45 };
+  if (/ngữ văn|tiếng việt/.test(s)) return { n: thpt ? [16, 0, 0] : [12, 0, 0], p3: .25, min: 90 };
+  return thpt ? { n: [18, 2, 2], p3: .25, min: 45 } : { n: [9, 1, 1], p3: .25, min: 45 };
+}
 defGame({
-  id: 'e1', kind: 'exam', endOK: true, kt: true, name: 'Đề thi 2025', ab: 'ĐT', min: 1,
-  desc: 'Làm bài đúng định dạng thi tốt nghiệp THPT từ 2025: Phần I trắc nghiệm, Phần II Đúng/Sai 4 ý, Phần III trả lời ngắn; chấm đúng cách tính điểm của Bộ.',
+  id: 'e1', kind: 'exam', endOK: true, kt: true, name: 'Đề thi, kiểm tra', ab: 'ĐT', min: 1,
+  desc: 'Hai cấu trúc: ôn thi tốt nghiệp THPT 2025 (Phần I, II, III) hoặc phần trắc nghiệm đề kiểm tra định kì theo CV 23/2025 và CV 3512/2025 của Sở GD&ĐT Nghệ An; chấm đúng cách tính điểm, vào sổ điểm.',
   how: 'Bấm số câu ở thanh bên để chuyển câu. Phần I chọn một phương án; Phần II chọn Đúng hoặc Sai cho từng ý a, b, c, d; Phần III gõ đáp số (dùng dấu phẩy cho số thập phân). Làm xong bấm NỘP BÀI.',
   play(c) {
-    const D = c.D, st = examStruct(c.pack.subject);
+    const D = c.D, pk = c.pack, thpt = capOf(pk.grade) === 'thpt';
     c.noClock = true;
-    const P1 = shuffle(c.allQs().filter(q => q.ans.length === 1)).slice(0, st.n[0]), P2 = shuffle(D.ds).slice(0, st.n[1] || (st.n[0] >= 40 ? 0 : 4)), P3 = shuffle(D.tl).slice(0, st.n[2]);
-    // câu Phần II: mỗi lần làm đảo thứ tự hiển thị không cần, giữ a–d như đề
-    const items = [...P1.map(q => ({ part: 1, q })), ...P2.map(q => ({ part: 2, q })), ...P3.map(q => ({ part: 3, q }))];
-    const ans = items.map(it => it.part === 1 ? null : it.part === 2 ? [null, null, null, null] : '');
-    const max = P1.length * .25 + P2.length * 1 + P3.length * st.p3;
+    let mode = pk.examMode === 'tn' && thpt ? 'tn' : pk.examMode === 'dk' ? 'dk' : (thpt ? 'tn' : 'dk');
+    let st = null, items = [], ans = [], P1 = [], P2 = [], P3 = [];
     const box = c.arena; let cur = 0, left = 0, timer = null, done = false;
     const pts = (a, b) => (Math.round(a * 100) / 100).toString().replace('.', ',') + (b != null ? '/' + (Math.round(b * 100) / 100).toString().replace('.', ',') : '');
     const answered = i => { const a = ans[i]; return items[i].part === 1 ? a != null : items[i].part === 2 ? a.every(x => x != null) : !!String(a).trim(); };
     const partName = { 1: 'PHẦN I. Trắc nghiệm nhiều phương án lựa chọn', 2: 'PHẦN II. Trắc nghiệm đúng sai', 3: 'PHẦN III. Trắc nghiệm trả lời ngắn' };
-    // --- màn mở đầu: cấu trúc đề và thời gian ---
+    const have = [c.allQs().filter(q => q.ans.length === 1).length, D.ds.length, D.tl.length];
+    // --- màn mở đầu: chọn cấu trúc, số câu, thời gian ---
     const intro = () => {
       box.innerHTML = '';
-      if (!items.length) { box.append(h('div', { class: 'center' }, h('p', null, 'Bài này chưa có câu hỏi cho đề thi. Thầy cô thêm câu ở các mục Trắc nghiệm, Đúng/Sai 4 ý, Trả lời ngắn.'))); return; }
-      let mins = c.student ? (+c.pack.examMin || st.min) : (+c.pack.examMin || st.min);
-      const tSel = h('div', { class: 'exsel' }, [15, 30, 45, 50, 90, 0].map(m => h('button', { type: 'button', class: 'sbtn' + (m === mins ? ' go' : ''), onclick: e => { mins = m; tSel.querySelectorAll('button').forEach(b => b.classList.remove('go')); e.currentTarget.classList.add('go'); } }, m ? m + ' phút' : 'Không giới hạn')));
-      box.append(h('div', { class: 'qcard pop exintro' },
-        h('div', { class: 'qtext' }, 'ĐỀ THI THEO ĐỊNH DẠNG TỐT NGHIỆP THPT 2025'),
-        h('div', { class: 'exstr' }, [[1, P1.length, '0,25 điểm/câu'], [2, P2.length, 'đúng 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1 điểm'], [3, P3.length, pts(st.p3) + ' điểm/câu']].filter(x => x[1]).map(([p, n, t]) => h('div', null, h('b', null, partName[p]), h('span', null, n + ' câu · ' + t)))),
-        (P1.length < st.n[0] || P2.length < st.n[1] || P3.length < st.n[2]) ? h('div', { class: 'exnote' }, 'Đề chuẩn môn ' + (c.pack.subject || 'này') + ': Phần I ' + st.n[0] + ' câu' + (st.n[1] ? ', Phần II ' + st.n[1] + ' câu' : '') + (st.n[2] ? ', Phần III ' + st.n[2] + ' câu' : '') + '. Bài này có ít câu hơn nên điểm được quy về thang 10 theo số câu đang có.') : null,
+      if (!have[0] && !have[1] && !have[2]) { box.append(h('div', { class: 'center' }, h('p', null, 'Bài này chưa có câu hỏi cho đề. Thầy cô thêm câu ở các mục Trắc nghiệm, Đúng/Sai 4 ý, Trả lời ngắn.'))); return; }
+      st = mode === 'tn' ? examStruct(pk.subject) : periodicStruct(pk.subject, pk.grade);
+      const n = st.n.map((x, i) => Math.min(x, have[i]));
+      let mins = +pk.examMin || st.min;
+      const card = h('div', { class: 'qcard pop exintro' });
+      const modeSeg = c.student ? null : h('div', { class: 'exsel' }, [thpt ? ['tn', 'Ôn thi tốt nghiệp THPT 2025'] : null, ['dk', 'Phần trắc nghiệm đề kiểm tra định kì']].filter(Boolean).map(([k, t]) => h('button', { type: 'button', class: 'sbtn' + (mode === k ? ' go' : ''), onclick: () => { mode = k; pk.examMode = k; delete pk.examMin; saveLocal(); intro(); } }, t)));
+      const cnt = i => c.student ? h('b', null, n[i]) : h('input', { type: 'number', min: 0, max: have[i], value: n[i], class: 'excnt', oninput: e => { n[i] = clamp(Math.round(+e.target.value || 0), 0, have[i]); } });
+      const tSel = h('div', { class: 'exsel' }, [15, 30, 45, 60, 90, 0].map(m => h('button', { type: 'button', class: 'sbtn' + (m === mins ? ' go' : ''), onclick: e => { mins = m; tSel.querySelectorAll('button').forEach(b => b.classList.remove('go')); e.currentTarget.classList.add('go'); } }, m ? m + ' phút' : 'Không giới hạn')));
+      const rows = [[0, '0,25 điểm/câu'], [1, 'đúng 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1 điểm'], [2, pts(st.p3) + ' điểm/câu']].filter(([i]) => have[i] || st.n[i]);
+      card.append(
+        h('div', { class: 'qtext' }, mode === 'tn' ? 'ĐỀ ÔN THI TỐT NGHIỆP THPT (định dạng từ năm 2025)' : 'PHẦN TRẮC NGHIỆM – ĐỀ KIỂM TRA ĐỊNH KÌ'),
+        modeSeg,
+        h('div', { class: 'exnote' }, mode === 'tn' ? 'Theo cấu trúc đề thi tốt nghiệp THPT từ 2025 (QĐ 764/QĐ-BGDĐT). Dùng để ôn thi; không dùng làm đề kiểm tra định kì (CV 3512/SGD&ĐT 2025).'
+          : 'Theo CV 23/SGD&ĐT-GDTrH (03/01/2025) và CV 3512/SGD&ĐT-GDTrH (21/11/2025): ' + (thpt ? 'THPT trắc nghiệm khoảng 70% điểm, mỗi đề 02 câu Đúng/Sai và 02 câu trả lời ngắn.' : 'THCS trắc nghiệm khoảng 30–40% điểm, mỗi đề 01 câu Đúng/Sai và 01 câu trả lời ngắn.') + ' Cấp độ tư duy Biết 40 – Hiểu 30 – Vận dụng 30. Phần tự luận thầy cô chấm riêng rồi cộng vào.'),
+        h('div', { class: 'exstr' }, rows.map(([i, t]) => h('div', null, h('b', null, partName[i + 1]), h('span', null, cnt(i), ' câu (bài có ' + have[i] + ') · ' + t)))),
         c.student ? null : h('div', null, h('div', { style: { fontWeight: 700, marginBottom: '6px' } }, 'Thời gian làm bài'), tSel),
-        h('div', { style: { textAlign: 'center' } }, h('button', { class: 'sbtn go', style: { fontSize: '22px', padding: '12px 40px' }, onclick: () => start(mins) }, 'BẮT ĐẦU LÀM BÀI'))));
+        h('div', { style: { textAlign: 'center' } }, h('button', { class: 'sbtn go', style: { fontSize: '22px', padding: '12px 40px' }, onclick: () => { if (!c.student) { pk.examMode = mode; pk.examMin = mins; saveLocal(); } start(n, mins); } }, 'BẮT ĐẦU LÀM BÀI')));
+      box.append(card);
     };
     // --- làm bài ---
     const nav = h('div', { class: 'exnav' }), main = h('div', { class: 'exmain' }), clock = h('span', { class: 'exclock' }), prog = h('span');
-    function start(mins) {
+    function start(n, mins) {
+      P1 = shuffle(c.allQs().filter(q => q.ans.length === 1)).slice(0, n[0]); P2 = shuffle(D.ds).slice(0, n[1]); P3 = shuffle(D.tl).slice(0, n[2]);
+      items = [...P1.map(q => ({ part: 1, q })), ...P2.map(q => ({ part: 2, q })), ...P3.map(q => ({ part: 3, q }))];
+      if (!items.length) return toast('Chưa chọn câu nào');
+      ans = items.map(it => it.part === 1 ? null : it.part === 2 ? [null, null, null, null] : '');
       box.innerHTML = ''; left = mins * 60; sfx('start');
       box.append(h('div', { class: 'exwrap' }, h('div', { class: 'exhead' }, clock, prog, h('button', { class: 'sbtn go', onclick: () => submit(false) }, 'NỘP BÀI')), h('div', { class: 'exbody' }, nav, main)));
       if (left) timer = c.every(1000, () => { left--; tick(); if (left === 300) toast('Còn 5 phút'); if (left <= 0) { sfx('timeup'); submit(true); } });
@@ -4804,9 +4829,9 @@ defGame({
     }
     function tick() { clock.textContent = left ? '⏱ ' + fmtTime(Math.max(0, left)) : '⏱ Không giới hạn'; clock.classList.toggle('low', !!left && left <= 300); prog.textContent = 'Đã làm ' + items.filter((_, i) => answered(i)).length + '/' + items.length; }
     function drawNav() {
-      nav.innerHTML = ''; let k = 0;
+      nav.innerHTML = '';
       [1, 2, 3].forEach(p => { const idx = items.map((it, i) => it.part === p ? i : -1).filter(i => i >= 0); if (!idx.length) return;
-        nav.append(h('div', { class: 'exnp' }, 'Phần ' + 'I'.repeat(p)), h('div', { class: 'exnb' }, idx.map((i, j) => h('button', { type: 'button', class: (answered(i) ? 'on' : '') + (i === cur ? ' cur' : ''), onclick: () => show(i) }, String(j + 1))))); k += idx.length; });
+        nav.append(h('div', { class: 'exnp' }, 'Phần ' + 'I'.repeat(p)), h('div', { class: 'exnb' }, idx.map((i, j) => h('button', { type: 'button', class: (answered(i) ? 'on' : '') + (i === cur ? ' cur' : ''), onclick: () => show(i) }, String(j + 1))))); });
     }
     function show(i) {
       cur = i; const it = items[i], no = items.slice(0, i + 1).filter(x => x.part === it.part).length; main.innerHTML = '';
@@ -4833,12 +4858,15 @@ defGame({
       const sc = { 1: 0, 2: 0, 3: 0 };
       items.forEach((it, i) => {
         const a = ans[i];
-        if (it.part === 1) { const ok = a != null && it.q.ans.length === 1 && it.q.ans[0] === a; if (ok) sc[1] += .25; c.record(ok, '[Phần I] ' + it.q.q, a == null ? '(bỏ trống)' : it.q.opts[a], it.q.ans.map(k => it.q.opts[k]).join('; ')); }
+        if (it.part === 1) { const ok = a != null && it.q.ans[0] === a; if (ok) sc[1] += .25; c.record(ok, '[Phần I] ' + it.q.q, a == null ? '(bỏ trống)' : it.q.opts[a], it.q.ans.map(k => it.q.opts[k]).join('; ')); }
         else if (it.part === 2) { let k = 0; it.q.items.forEach((x, j) => { const ok = a[j] === x.v; if (ok) k++; c.record(ok, '[Phần II] ' + it.q.q + ' – ý ' + 'abcd'[j] + ') ' + x.t, a[j] == null ? '(bỏ trống)' : a[j] ? 'Đúng' : 'Sai', x.v ? 'Đúng' : 'Sai'); }); sc[2] += DS_PTS[k]; }
         else { const ok = tlOk(a, it.q.ans); if (ok) sc[3] += st.p3; c.record(ok, '[Phần III] ' + it.q.q, String(a).trim() || '(bỏ trống)', it.q.ans.join(' hoặc ')); }
       });
-      const raw = sc[1] + sc[2] + sc[3];
-      c.end({ ratio: max ? raw / max : 0, title: 'ĐIỂM BÀI THI · Phần I ' + pts(sc[1], P1.length * .25) + (P2.length ? ' · Phần II ' + pts(sc[2], P2.length) : '') + (P3.length ? ' · Phần III ' + pts(sc[3], P3.length * st.p3) : '') + (auto ? ' · hết giờ, tự nộp' : '') });
+      const raw = sc[1] + sc[2] + sc[3], max = P1.length * .25 + P2.length + P3.length * st.p3;
+      const parts = 'Phần I ' + pts(sc[1], P1.length * .25) + (P2.length ? ' · Phần II ' + pts(sc[2], P2.length) : '') + (P3.length ? ' · Phần III ' + pts(sc[3], P3.length * st.p3) : '');
+      // ôn thi: quy về thang 10; đề định kì: giữ đúng số điểm trắc nghiệm đạt được (phần tự luận cộng sau)
+      if (mode === 'tn') c.end({ ratio: max ? raw / max : 0, title: 'ĐIỂM BÀI THI · ' + parts + (auto ? ' · hết giờ, tự nộp' : '') });
+      else c.end({ ratio: Math.min(1, raw / 10), title: 'PHẦN TRẮC NGHIỆM: ' + pts(raw, max) + ' điểm (' + parts + ') · cộng thêm điểm tự luận do thầy cô chấm' + (auto ? ' · hết giờ, tự nộp' : '') });
     }
     intro();
   }
