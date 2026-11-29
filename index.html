@@ -373,6 +373,79 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .dgboard:fullscreen table.dgt td,.dgboard:fullscreen table.dgt th{padding:12px 14px}
 .dgboard:fullscreen h3{font-size:30px}
 .dgboard:fullscreen .small{font-size:16px}
+/* Lớp học không vướng tay: lớp đang dạy, phím bút trình chiếu, thanh công cụ nổi */
+.curcls{width:auto;max-width:210px;font-weight:800;background:#fff;color:#1C1E21;border:2px solid #FFD600;border-radius:10px;padding:6px 8px}
+.crmodal{position:fixed;inset:0;z-index:9000;background:rgba(10,15,40,.55);display:grid;place-items:center;padding:16px}
+.crmbox{width:min(720px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.crdock{position:fixed;right:18px;bottom:84px;z-index:8000;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.crd-fab{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFB300,#FF6F00);color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:grab;touch-action:none}
+.crdock.open .crd-fab{background:linear-gradient(135deg,#5E35B1,#1E88E5)}
+.crd-panel{width:min(330px,calc(100vw - 30px));background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.3);padding:10px;display:grid;gap:8px}
+.crd-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.crd-tabs button{border:0;background:var(--paper);border-radius:10px;font-size:22px;padding:6px 0;cursor:pointer}
+.crd-tabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 22%,var(--card));box-shadow:inset 0 -3px 0 var(--accent)}
+.crd-body{display:grid;gap:8px}
+.crd-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.crd-grid button,.crd-big{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 6px;font-weight:800;font-size:15px;cursor:pointer}
+.crd-grid button:hover,.crd-big:hover{border-color:var(--accent)}
+.crd-big{font-size:20px;padding:14px;background:linear-gradient(180deg,#FFE57F,#FFC400);color:#1A1A1A;border:0}
+.crd-teams{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.crd-team{display:grid;gap:2px;justify-items:center;padding:8px;border-radius:12px;color:#fff}
+.crd-team .crd-sc{font-size:28px;font-weight:900;line-height:1}
+.crd-team button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:3px 7px;margin:2px;font-weight:800;cursor:pointer}
+.crd-teams .row{grid-column:1 / -1}
+.c0{background:#E53935}.c1{background:#1E88E5}.c2{background:#43A047}.c3{background:#8E24AA}
+.crqr svg{width:200px;height:200px;background:#fff;border-radius:8px}
+.crtimer{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8500;display:flex;align-items:center;gap:14px;padding:8px 18px;border-radius:18px;background:rgba(13,27,76,.92);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.crt-num{font-family:var(--f-display);font-size:clamp(44px,7vw,88px);font-weight:900;line-height:1;min-width:3ch;text-align:center}
+.crtimer.low .crt-num{color:#FF5252}.crtimer.end{animation:crpulse .6s infinite}
+@keyframes crpulse{50%{background:#C62828}}
+.crt-btns{display:flex;flex-direction:column;gap:4px}
+.crt-btns button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer}
+.crflash{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8600;min-width:min(680px,90vw);padding:28px 36px;border-radius:24px;background:#FFFDE7;color:#0D1B4C;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:gtpop .35s ease;transition:opacity .8s}
+.crflash.fade{opacity:0}
+.crf-name{font-family:var(--f-display);font-weight:900;font-size:clamp(2.5rem,6vw,5rem);line-height:1.1}
+.crfx{position:fixed;inset:0;z-index:8700;pointer-events:none}
+.crblack{position:fixed;inset:0;z-index:9500;background:#05070F;color:#fff;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;cursor:pointer}
+.crb-ic{font-size:clamp(80px,14vw,180px)}.crb-tx{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,6vw,76px)}
+.crb-hint{opacity:.45;font-size:15px}
+.crscore{position:fixed;top:10px;right:10px;z-index:8400;display:flex;gap:6px;align-items:stretch;padding:6px;border-radius:14px;background:rgba(0,0,0,.6)}
+.crs-t{display:grid;justify-items:center;padding:4px 10px;border-radius:10px;color:#fff;min-width:74px}
+.crs-t span{font-size:26px;font-weight:900;line-height:1}
+.crs-t button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:6px;font-weight:800;cursor:pointer;margin-top:2px}
+.crs-x{border:0;background:transparent;color:#fff;cursor:pointer}
+.crkeys{position:fixed;left:12px;bottom:84px;z-index:7900;font-size:13px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.crk-pop{display:none;position:absolute;left:0;bottom:calc(100% + 8px);width:min(380px,90vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);font-weight:500;cursor:default}
+.crkeys:hover .crk-pop,.crkeys.show .crk-pop,.crkeys:focus-within .crk-pop{display:grid;gap:8px}
+.crk-pop td{padding:3px 6px;vertical-align:top}
+.crk-pop kbd{display:inline-block;padding:2px 6px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-family:inherit;font-weight:800;white-space:nowrap}
+.crhd{display:flex;flex-wrap:wrap;gap:6px}
+.crhd button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+.crhd button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.crflow{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.crtool{display:grid;gap:6px;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card)}
+.crtool:hover{border-color:var(--accent)}
+.crt-main{display:grid;grid-template-columns:auto 1fr;column-gap:10px;text-align:left;border:0;background:none;color:inherit;cursor:pointer;padding:0}
+.crt-ic{grid-row:span 2;font-size:30px;line-height:1}
+.crt-main small{color:var(--muted);font-size:13px}
+.crt-badges{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.crt-badges span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--paper)}
+.crt-tip{margin-left:auto;border:0;background:color-mix(in srgb,var(--sun) 30%,var(--card));color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer}
+.crtipbox{display:grid;gap:10px}
+.crtip{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:10px;border-radius:12px;background:var(--paper)}
+.crguide{display:grid;gap:12px}
+.crguide h2{margin:0}
+.crg-step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:12px;border-radius:14px;border:2px solid var(--line)}
+.crg-step h3{margin:0 0 4px}.crg-step ul{margin:0;padding-left:20px}
+.crg-n{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:24px;font-weight:900}
+.crg-foot{padding:10px;border-radius:12px;background:color-mix(in srgb,var(--sun) 25%,var(--card));font-weight:600}
+.nwrap{display:grid;gap:14px;justify-items:center;padding:20px}
+.nface{font-size:clamp(70px,12vw,150px);line-height:1}
+.nmeter{width:min(800px,90%);height:46px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.nmeter i{display:block;height:100%;width:0;border-radius:999px;transition:width .1s linear,background .3s}
+.nmsg{font-size:clamp(20px,2.6vw,32px);font-weight:800;text-align:center}
+@media print{body.print-guide>*:not(.crmodal){display:none!important}body.print-guide .crmodal{position:static;background:none;padding:0}body.print-guide .crmbox{box-shadow:none;max-height:none;width:100%;padding:0}body.print-guide .crmbox>.row,body.print-guide .crmbox>div>.row{display:none!important}body.print-guide .crguide{font-size:12.5pt}@page{size:A4;margin:14mm}}
+@media (max-width:760px){.crdock{bottom:76px;right:10px}.crkeys{display:none}.curcls{max-width:150px;font-size:13px}}
 /* Sổ điểm TT 22 */
 .sdcard>summary{cursor:pointer;font-size:17px}
 .sdt .sdin{width:58px;padding:5px 4px;text-align:center;font-weight:700}
@@ -3098,7 +3171,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1139';
+const BUILD = '2026.11.29-1201';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -4890,7 +4963,7 @@ defGame({
         card.append(h('div', { class: 'extlw' }, inp, h('div', { class: 'small', style: { opacity: .75 } }, 'Chỉ ghi số; số thập phân dùng dấu phẩy (VD: 1,5 hoặc -0,25).')));
         setTimeout(() => inp.focus(), 50);
       }
-      card.append(h('div', { class: 'exmove' }, h('button', { class: 'sbtn', disabled: i === 0 || null, onclick: () => show(i - 1) }, '← Câu trước'), h('button', { class: 'sbtn go', disabled: i === items.length - 1 || null, onclick: () => show(i + 1) }, 'Câu sau →')));
+      card.append(h('div', { class: 'exmove' }, h('button', { class: 'sbtn', 'data-back': '1', disabled: i === 0 || null, onclick: () => show(i - 1) }, '← Câu trước'), h('button', { class: 'sbtn go', 'data-primary': '1', disabled: i === items.length - 1 || null, onclick: () => show(i + 1) }, 'Câu sau →')));
       main.append(card); drawNav(); tick();
     }
     // --- nộp bài, chấm điểm ---
@@ -6117,7 +6190,7 @@ function vGoiTen() {
 
   const root = h('div', { class: 'gt', tabindex: '-1' }), stage = h('div', { class: 'gtstage' }), status = h('span', { class: 'gtstat' });
   let game = null, busy = false;
-  const goBtn = h('button', { type: 'button', class: 'gtgo', onclick: () => spin() }, '🎲 GỌI TÊN');
+  const goBtn = h('button', { type: 'button', class: 'gtgo', 'data-primary': '1', onclick: () => spin() }, '🎲 GỌI TÊN');
   const E = { stage, pool, all, D: () => G.dur, n: () => G.n, direct: n => directPick(n) };
 
   function upStatus() { const a = all().length, p = pool().length; status.textContent = label(G.cur) + ' · còn ' + p + '/' + a + ' bạn chưa gọi'; goBtn.disabled = busy; goBtn.textContent = busy ? '⏳ ĐANG GỌI…' : '🎲 GỌI TÊN'; root.classList.toggle('busy', busy); }
@@ -6141,6 +6214,8 @@ function vGoiTen() {
   async function directPick(n) { if (busy || !game || !game.open) return; busy = true; upStatus(); try { await game.open(n); } catch (e) { } busy = false; upStatus(); result([n]); }
   function mark(ws) { if (G.norep) setCalled([...new Set([...called(), ...ws])]); }
   function result(ws) {
+    // PageUp trên bút trình chiếu: mở lại kết quả lượt vừa gọi
+    window.GT_REOPEN = () => { if (root.isConnected && !root.querySelector('.gtres')) result(ws); };
     const ov = h('div', { class: 'gtres' }), star = h('div', { class: 'gtstar', hidden: true }, '⭐ XUẤT SẮC! ⭐');
     const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') { close(); mount(); } };
@@ -6232,8 +6307,7 @@ function vGoiTen() {
     root.append(d);
   }
 
-  const key = e => { if (!root.isConnected) return document.removeEventListener('keydown', key); if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && !root.querySelector('.gtres,.gtdrawer')) { e.preventDefault(); spin(); } };
-  document.addEventListener('keydown', key);
+  // phím cách / PageDown do bộ phím bút trình chiếu chung (classroom.js) xử lý qua nút data-primary
   let rz = 0; const ro = new ResizeObserver(() => { if (!root.isConnected) return ro.disconnect(); clearTimeout(rz); rz = setTimeout(() => { if (!busy && game && (G.game === 'slot' || G.game === 'gift')) game.refresh(); }, 200); }); ro.observe(stage);
   mount();
   // Lần đầu, chưa có lớp nào ở trang Lớp học: mở sẵn ngăn danh sách để thầy cô chọn, tải hoặc dán
@@ -6349,7 +6423,8 @@ defGame({ id: 'x8', kind: 'tool', name: 'Phiếu quan sát học sinh (NCBH)', a
   play(c) {
     c.noClock = true; const day = new Date().toISOString().slice(0, 10);
     const cls = S.roster && S.roster.classes ? Object.keys(S.roster.classes).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
-    const O = Object.assign({ cls: (c.pack.classes || [])[0] || cls[0] || '', rows: 5, cols: 8, marks: {}, log: [] }, LS.get('dh.ncbh.' + day, {})), keep = () => LS.set('dh.ncbh.' + day, O);
+    const cc = typeof curClass === 'function' ? curClass() : '';
+    const O = Object.assign({ cls: (cls.includes(cc) ? cc : '') || (c.pack.classes || [])[0] || cls[0] || '', rows: 5, cols: 8, marks: {}, log: [] }, LS.get('dh.ncbh.' + day, {})), keep = () => LS.set('dh.ncbh.' + day, O);
     const MK = [['', '·'], ['ok', '✋ tích cực'], ['off', '💤 chưa tham gia'], ['hard', '❓ gặp khó khăn']];
     const names = () => O.cls && S.roster && S.roster.classes[O.cls] ? S.roster.classes[O.cls].map(s => typeof s === 'string' ? s : s.name) : [];
     const grid = h('div', { class: 'qsgrid' }), logBox = h('div', { class: 'qslog' }), t0 = Date.now();
@@ -6372,6 +6447,321 @@ defGame({ id: 'x8', kind: 'tool', name: 'Phiếu quan sát học sinh (NCBH)', a
       grid, note, logBox);
     draw();
   } });
+
+/* ===== Lớp học "không vướng tay": chọn lớp 1 lần, phím bút trình chiếu, thanh công cụ nổi, công cụ theo 4 hoạt động =====
+   Danh sách học sinh chỉ lấy từ máy giáo viên (trang Lớp học hoặc lớp tạm dán vào), không có trong mã app. */
+
+/* ---------- 1. Lớp đang dạy (dùng chung mọi trang) ---------- */
+const crTmp = () => LS.get('dh.tmpClasses', {});
+const crRoster = () => S.roster && S.roster.classes ? Object.keys(S.roster.classes).filter(c => (S.roster.classes[c] || []).length).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+const crNames = v => { if (!v) return []; if (v.startsWith('tmp:')) return (crTmp()[v.slice(4)] || []).slice(); return (S.roster && S.roster.classes[v] || []).map(s => typeof s === 'string' ? s : s.name); };
+const crLabel = v => v.startsWith('tmp:') ? v.slice(4) + ' (tạm)' : 'Lớp ' + v;
+function curClass() { const v = LS.get('dh.curClass', ''); return v && crNames(v).length ? v : ''; }
+const studentMode = () => !!(S.shared || S.linkError || S.student || S.view === 'join');
+// Chọn lớp một lần → các trang khác tự mở đúng lớp này
+function setCurClass(v) {
+  LS.set('dh.curClass', v);
+  if (!v) return;
+  const roster = !v.startsWith('tmp:');
+  const gt = LS.get('dh.gt', {});
+  if (roster) gt.cur = 'r:' + v; else { gt.own = Object.assign({}, gt.own || {}); gt.own[crLabel(v)] = crNames(v); gt.cur = 'o:' + crLabel(v); }
+  LS.set('dh.gt', gt);
+  if (roster) {
+    LS.set('dh.warm', Object.assign(LS.get('dh.warm', {}), { cls: v, grade: gradeOf(v) || LS.get('dh.warm', {}).grade || '' }));
+    LS.set('dh.sodiem.ui', Object.assign(LS.get('dh.sodiem.ui', {}), { cls: v }));
+    if (S.results.some(r => r.cls === v)) S.scoreCls = v;
+  }
+}
+function crSelect() {
+  const sel = h('select', { id: 'curCls', class: 'curcls', title: 'Lớp đang dạy – chọn một lần, mọi trang tự dùng lớp này', onchange: e => {
+    const v = e.target.value;
+    if (v === '__tmp') { e.target.value = curClass(); return crTmpDialog(); }
+    setCurClass(v); toast(v ? 'Đang dạy ' + crLabel(v) + ' – các trang đã nạp sẵn danh sách' : 'Chưa chọn lớp'); render();
+  } });
+  const cur = curClass(), rc = crRoster(), tc = Object.keys(crTmp());
+  sel.append(h('option', { value: '' }, rc.length || tc.length ? '🏫 Chọn lớp đang dạy' : '🏫 Chưa có lớp'));
+  if (rc.length) sel.append(h('optgroup', { label: 'Danh sách lớp' }, rc.map(c => h('option', { value: c, selected: cur === c }, 'Lớp ' + c + ' (' + S.roster.classes[c].length + ')'))));
+  if (tc.length) sel.append(h('optgroup', { label: 'Lớp tạm (dạy thay, tăng cường)' }, tc.map(c => h('option', { value: 'tmp:' + c, selected: cur === 'tmp:' + c }, c + ' (' + crTmp()[c].length + ')'))));
+  sel.append(h('option', { value: '__tmp' }, '+ Thêm lớp tạm…'));
+  return sel;
+}
+function crTmpDialog() {
+  const nm = h('input', { type: 'text', placeholder: 'Tên lớp tạm, VD: 7C dạy thay' }), ta = h('textarea', { rows: 8, placeholder: 'Dán danh sách, mỗi dòng một tên (chép từ Word, Excel đều được)' });
+  const box = crModal('Thêm lớp tạm', h('div', { style: { display: 'grid', gap: '10px' } }, h('div', { class: 'small muted' }, 'Dùng khi dạy thay, dạy tăng cường. Lớp tạm chỉ lưu trên máy này; xóa được bất cứ lúc nào.'), nm, ta,
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { const n = nm.value.trim().slice(0, 30), l = gtParse(ta.value); if (!n) return toast('Nhập tên lớp'); if (!l.length) return toast('Chưa đọc được tên nào'); const t = crTmp(); t[n] = l; LS.set('dh.tmpClasses', t); setCurClass('tmp:' + n); box.remove(); toast('Đang dạy ' + n + ' (' + l.length + ' học sinh)'); render(); } }, 'Lưu và dùng lớp này'),
+      Object.keys(crTmp()).length ? h('button', { class: 'btn', onclick: () => { if (!confirm('Xóa tất cả lớp tạm trên máy này?')) return; LS.set('dh.tmpClasses', {}); if (curClass().startsWith('tmp:')) LS.set('dh.curClass', ''); box.remove(); render(); } }, 'Xóa các lớp tạm') : null)));
+}
+function crModal(title, body) {
+  const box = h('div', { class: 'crmodal', onclick: e => { if (e.target === box) box.remove(); } }, h('div', { class: 'crmbox' }, h('div', { class: 'row' }, h('h3', { class: 'grow' }, title), h('button', { class: 'btn', onclick: () => box.remove() }, '✕')), body));
+  (document.fullscreenElement || document.body).append(box); return box;
+}
+
+/* ---------- 2. Phím bút trình chiếu ---------- */
+const visible = el => !!el && el.isConnected && el.offsetParent !== null;
+function crPrimary() {
+  const bo = document.querySelector('.crblack'); if (bo) { bo.remove(); return true; }
+  const fc = document.querySelector('.crflash'); if (fc) { fc.remove(); return true; }
+  const ok = document.querySelector('.gtres .gtb.ok'); if (visible(ok)) { ok.click(); return true; }
+  const tm = document.querySelector('.crtimer');
+  const ps = [...document.querySelectorAll('[data-primary]')].filter(visible);
+  if (ps.length) { const b = ps.find(x => !x.disabled); if (b) b.click(); return true; }
+  if (tm) { tm.querySelector('.crt-toggle').click(); return true; }
+  if (S.view === 'play') {
+    const st = [...document.querySelectorAll('main button')].find(b => visible(b) && b.textContent.trim() === 'BẮT ĐẦU'); if (st) { st.click(); return true; }
+    const go = [...document.querySelectorAll('.arena .sbtn.go')].find(b => visible(b) && !b.disabled); if (go) { go.click(); return true; }
+  }
+  return false;
+}
+function crBack() {
+  const res = document.querySelector('.gtres'); if (res) { const sk = res.querySelectorAll('.gtb')[1]; if (sk) sk.click(); return true; }
+  const bk = [...document.querySelectorAll('[data-back]')].find(b => visible(b) && !b.disabled); if (bk) { bk.click(); return true; }
+  if (S.view === 'goiten' && typeof window.GT_REOPEN === 'function') { window.GT_REOPEN(); return true; }
+  return false;
+}
+function crBlackout() {
+  const old = document.querySelector('.crblack'); if (old) return old.remove();
+  const msgs = [['👀', 'Cả lớp hướng mắt lên bảng'], ['💬', 'Thảo luận nhóm'], ['🤫', 'Giữ trật tự, lắng nghe']]; let i = 0;
+  const em = h('div', { class: 'crb-ic' }), tx = h('div', { class: 'crb-tx' }), set = () => { em.textContent = msgs[i][0]; tx.textContent = msgs[i][1]; };
+  const box = h('div', { class: 'crblack', onclick: () => { i = (i + 1) % msgs.length; set(); } }, em, tx, h('div', { class: 'crb-hint' }, 'Chạm để đổi lời nhắc · Phím B / dấu chấm / PageDown để quay lại bài'));
+  set(); (document.fullscreenElement || document.body).append(box);
+}
+function crMute() { S.sound = !S.sound; LS.set('dh.sound', S.sound); if (typeof GA !== 'undefined') GA.on = S.sound; const g = LS.get('dh.gt', {}); g.sound = S.sound; LS.set('dh.gt', g); toast(S.sound ? '🔊 Đã bật âm thanh' : '🔇 Đã tắt âm thanh'); }
+function crFull() {
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => { });
+  const el = document.querySelector('.gt') || document.querySelector('.stage') || document.documentElement;
+  (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => toast('Trình duyệt không cho toàn màn hình'));
+}
+document.addEventListener('keydown', e => {
+  if (studentMode() || e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  // trong trò chơi có gõ chữ / chọn đáp án bằng phím (A, B…), chỉ dùng các phím riêng của bút trình chiếu
+  const g = S.view === 'play' && S.arg ? gameById(S.arg.game) : null, freeKeys = !g || g.kind === 'tool' || g.kind === 'exam';
+  const k = e.key;
+  if (k === 'PageDown' || (k === ' ' && freeKeys)) { if (crPrimary()) { e.preventDefault(); e.stopPropagation(); } }
+  else if (k === 'PageUp') { if (crBack()) e.preventDefault(); }
+  else if (k === '.' || ((k === 'b' || k === 'B') && freeKeys)) { e.preventDefault(); crBlackout(); }
+  else if ((k === 'm' || k === 'M') && freeKeys) crMute();
+  else if ((k === 'f' || k === 'F') && freeKeys) crFull();
+}, true);
+
+/* ---------- 3. Thanh công cụ nổi ---------- */
+let crTimerId = 0;
+function crBell(n = 3) { if (!S.sound) return; try { for (let i = 0; i < n; i++) { tn(1047, 1.2, 'sine', .3, i * .45); tn(1568, .8, 'sine', .12, i * .45); } } catch (e) { } }
+function crTimer(sec) {
+  document.querySelectorAll('.crtimer').forEach(x => x.remove()); clearInterval(crTimerId);
+  let left = sec, run = true; const num = h('div', { class: 'crt-num' }), tg = h('button', { class: 'crt-toggle', onclick: () => { run = !run; tg.textContent = run ? '⏸' : '▶'; } }, '⏸');
+  const box = h('div', { class: 'crtimer' }, num, h('div', { class: 'crt-btns' }, tg, h('button', { onclick: () => { left += 30; draw(); } }, '+30s'), h('button', { onclick: () => { clearInterval(crTimerId); box.remove(); } }, '✕')));
+  const draw = () => { num.textContent = fmtTime(left); box.classList.toggle('low', left <= 10); box.classList.toggle('end', left <= 0); };
+  draw(); (document.fullscreenElement || document.body).append(box); sfx('start');
+  crTimerId = setInterval(() => { if (!box.isConnected) return clearInterval(crTimerId); if (!run || left <= 0) return; left--; draw(); if (left <= 5 && left > 0) sfx('tick'); if (!left) { crBell(3); num.textContent = 'HẾT GIỜ'; } }, 1000);
+}
+const crPicked = new Set();
+function crFlashName() {
+  const cls = curClass(), L = crNames(cls); if (!L.length) { toast('Chọn "Lớp đang dạy" ở đầu trang trước'); return; }
+  let pool = L.filter(n => !crPicked.has(cls + '|' + n)); if (!pool.length) { [...crPicked].filter(k => k.startsWith(cls + '|')).forEach(k => crPicked.delete(k)); pool = L; }
+  const name = pick(pool); crPicked.add(cls + '|' + name);
+  document.querySelectorAll('.crflash').forEach(x => x.remove());
+  const card = h('div', { class: 'crflash', onclick: () => card.remove() }, h('div', { class: 'small' }, '🎲 ' + crLabel(cls)), h('div', { class: 'crf-name' }, '…'));
+  (document.fullscreenElement || document.body).append(card);
+  let k = 0; const id = setInterval(() => { if (!card.isConnected) return clearInterval(id); card.querySelector('.crf-name').textContent = pick(L); sfx('spin'); if (++k > 14) { clearInterval(id); card.querySelector('.crf-name').textContent = name; sfx('win'); setTimeout(() => card.isConnected && card.classList.add('fade'), 4000); setTimeout(() => card.remove(), 4800); } }, 70);
+}
+function crConfetti() {
+  const wrap = h('div', { class: 'crfx' }); (document.fullscreenElement || document.body).append(wrap);
+  if (typeof gtConfetti === 'function') gtConfetti(wrap, 'paper'); setTimeout(() => wrap.remove(), 4500);
+}
+// bảng điểm 4 tổ: lưu theo ngày, dùng xuyên suốt tiết học
+const crTeams = () => { const d = new Date().toDateString(), x = LS.get('dh.to4', {}); return x.d === d ? x : { d, s: [0, 0, 0, 0], n: ['Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4'] }; };
+function crScoreBar(show) {
+  document.querySelectorAll('.crscore').forEach(x => x.remove()); if (!show) return LS.set('dh.to4pin', false);
+  LS.set('dh.to4pin', true); const T = crTeams();
+  const bar = h('div', { class: 'crscore' }, T.n.map((n, i) => h('div', { class: 'crs-t c' + i }, h('b', null, n), h('span', null, String(T.s[i])), h('button', { onclick: () => crAdd(i, 1) }, '+1'))), h('button', { class: 'crs-x', onclick: () => crScoreBar(false) }, '✕'));
+  (document.fullscreenElement || document.body).append(bar);
+}
+function crAdd(i, d) { const T = crTeams(); T.s[i] += d; LS.set('dh.to4', T); sfx(d > 0 ? 'ok' : 'bad'); if (document.querySelector('.crscore')) crScoreBar(true); const p = document.querySelector('.crdock .crd-teams'); if (p) p.replaceWith(crTeamPanel()); }
+function crTeamPanel() {
+  const T = crTeams();
+  return h('div', { class: 'crd-teams' }, T.n.map((n, i) => h('div', { class: 'crd-team c' + i }, h('b', null, n), h('span', { class: 'crd-sc' }, String(T.s[i])), h('div', null, [1, 5, -1].map(d => h('button', { onclick: () => crAdd(i, d) }, (d > 0 ? '+' : '') + d))))),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => crScoreBar(!document.querySelector('.crscore')) }, '📌 Ghim lên màn hình'), h('button', { class: 'btn small', onclick: () => { if (!confirm('Đưa điểm 4 tổ về 0?')) return; const T2 = crTeams(); T2.s = [0, 0, 0, 0]; LS.set('dh.to4', T2); crAdd(0, 0); } }, 'Về 0')));
+}
+async function crQR(box) {
+  box.innerHTML = ''; box.append(h('div', { class: 'small muted' }, 'Đang tạo mã…'));
+  const url = location.href.split('#')[0];
+  try {
+    const qrcode = await loadLib('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'qrcode');
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    box.innerHTML = ''; const img = h('div', { class: 'crqr', html: q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) });
+    box.append(img, h('div', { class: 'small', style: { wordBreak: 'break-all' } }, url), h('div', { class: 'small muted' }, 'Quét để mở trang này trên điện thoại. Mã bài cho học sinh lấy ở nút "Giao bài".'));
+  } catch (e) { box.innerHTML = ''; box.append(h('div', { class: 'small' }, 'Chưa tạo được mã QR (cần mạng lần đầu). Đường dẫn: ' + url)); }
+}
+function crDock() {
+  let dock = document.querySelector('.crdock');
+  if (dock) return dock;
+  const pos = LS.get('dh.dockpos', null);
+  const fab = h('button', { class: 'crd-fab', title: 'Công cụ nhanh: bấm giờ, gọi 1 bạn, chuông, điểm 4 tổ, mã QR (kéo để đổi chỗ)' }, '⚡');
+  const panel = h('div', { class: 'crd-panel', hidden: true });
+  dock = h('div', { class: 'crdock' }, panel, fab);
+  if (pos) { dock.style.left = pos.x + 'px'; dock.style.top = pos.y + 'px'; dock.style.right = 'auto'; dock.style.bottom = 'auto'; }
+  let tab = 'time';
+  const qrBox = h('div');
+  const draw = () => {
+    panel.innerHTML = '';
+    const tabs = h('div', { class: 'crd-tabs' }, [['time', '⏱️'], ['name', '🎲'], ['snd', '🔔'], ['team', '🏆'], ['qr', '📱']].map(([k, t]) => h('button', { 'aria-pressed': tab === k, title: { time: 'Bấm giờ nhanh', name: 'Gọi chớp nhoáng 1 học sinh', snd: 'Chuông và khích lệ', team: 'Bảng điểm 4 tổ', qr: 'Mã QR mở nhanh' }[k], onclick: () => { tab = k; draw(); } }, t)));
+    const body = h('div', { class: 'crd-body' });
+    if (tab === 'time') body.append(h('b', null, '⏱️ Bấm giờ 1 chạm'), h('div', { class: 'crd-grid' }, [[30, '30 giây'], [60, '1 phút'], [180, '3 phút'], [300, '5 phút']].map(([s, t]) => h('button', { onclick: () => crTimer(s) }, t))), h('div', { class: 'small muted' }, 'Đồng hồ nổi chữ lớn, hết giờ có chuông. PageDown / phím cách: dừng – chạy.'));
+    if (tab === 'name') body.append(h('b', null, '🎲 Gọi chớp nhoáng 1 bạn'), h('div', { class: 'small' }, curClass() ? crLabel(curClass()) + ' · ' + crNames(curClass()).length + ' học sinh' : 'Chưa chọn lớp đang dạy ở đầu trang.'), h('button', { class: 'crd-big', onclick: crFlashName }, '🎲 GỌI 1 BẠN'), h('div', { class: 'small muted' }, 'Không gọi trùng cho tới khi hết lượt cả lớp. Muốn quay kịch tính hơn: mục "Gọi tên".'));
+    if (tab === 'snd') body.append(h('b', null, '🔔 Chuông và khích lệ'), h('div', { class: 'crd-grid' },
+      h('button', { onclick: () => crBell(2) }, '🔔 Chuông tập trung'), h('button', { onclick: () => { const o = SND_THEME; SND_THEME = 'arena'; sfx('cheer'); SND_THEME = o; crConfetti(); } }, '👏 Vỗ tay + pháo giấy'),
+      h('button', { onclick: () => { const o = SND_THEME; SND_THEME = 'show'; sfx('ok'); SND_THEME = o; } }, '✅ Trả lời đúng'), h('button', { onclick: () => { const o = SND_THEME; SND_THEME = 'show'; sfx('bad'); SND_THEME = o; } }, '❌ Chưa chính xác')),
+      h('button', { class: 'btn small', onclick: crBlackout }, '🌑 Màn hình chờ tập trung (phím B)'));
+    if (tab === 'team') body.append(h('b', null, '🏆 Điểm thi đua 4 tổ'), crTeamPanel());
+    if (tab === 'qr') { body.append(h('b', null, '📱 Mã QR mở nhanh'), qrBox); crQR(qrBox); }
+    panel.append(tabs, body);
+  };
+  // kéo thả nút nổi; bấm (không kéo) thì mở/đóng bảng
+  let drag = null;
+  fab.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, l: dock.offsetLeft, t: dock.offsetTop, moved: false }; fab.setPointerCapture(e.pointerId); });
+  fab.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true; if (!drag.moved) return; const x = clamp(drag.l + dx, 4, innerWidth - 60), y = clamp(drag.t + dy, 4, innerHeight - 60); Object.assign(dock.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' }); });
+  fab.addEventListener('pointerup', () => { if (!drag) return; const moved = drag.moved; drag = null; if (moved) { LS.set('dh.dockpos', { x: dock.offsetLeft, y: dock.offsetTop }); return; } panel.hidden = !panel.hidden; if (!panel.hidden) draw(); dock.classList.toggle('open', !panel.hidden); });
+  fab.addEventListener('keydown', e => { if (e.key === 'Enter') { panel.hidden = !panel.hidden; if (!panel.hidden) draw(); dock.classList.toggle('open', !panel.hidden); } });
+  dock._open = t => { tab = t || tab; panel.hidden = false; draw(); dock.classList.add('open'); };
+  document.body.append(dock);
+  return dock;
+}
+function crKeysHelp() {
+  if (document.querySelector('.crkeys')) return;
+  const pop = h('div', { class: 'crk-pop' }, h('b', null, '🎮 Bút trình chiếu / bàn phím'),
+    h('table', null, h('tbody', null, [['PageDown · Phím cách', 'Làm tiếp: quay tên, xác nhận, chạy/dừng đồng hồ, câu tiếp'], ['PageUp', 'Quay lại, mở lại lượt vừa gọi'], ['B · dấu chấm (.)', 'Màn hình chờ tập trung'], ['M', 'Bật/tắt âm thanh'], ['F', 'Toàn màn hình']].map(([a, b]) => h('tr', null, h('td', null, h('kbd', null, a)), h('td', null, b))))),
+    h('div', { class: 'small muted' }, 'Trong trò có chọn đáp án bằng phím A, B… hoặc gõ chữ: chỉ dùng PageDown, PageUp và dấu chấm.'));
+  const el = h('div', { class: 'crkeys', tabindex: 0, onclick: () => el.classList.toggle('show') }, h('span', null, '🎮 Bút trình chiếu'), pop);
+  document.body.append(el);
+}
+// Đưa thanh nổi, đồng hồ, màn hình chờ vào trong phần đang toàn màn hình để vẫn nhìn thấy
+document.addEventListener('fullscreenchange', () => { const host = document.fullscreenElement || document.body; document.querySelectorAll('.crdock,.crtimer,.crscore,.crblack,.crflash,.crmodal,.crkeys').forEach(x => host.append(x)); });
+
+/* ---------- 4. Công cụ theo 4 hoạt động của tiết dạy ---------- */
+const crPack = () => (getPack(S.current) || S.lib[0] || {}).id;
+const playTool = id => () => go('play', { game: id, pack: crPack() });
+const CR_TOOLS = [
+  { n: 'Gọi tên ngẫu nhiên (6 trò)', ic: '🎡', hd: [1, 2, 3], dur: '1–3 phút', dev: 'tv', d: 'Vòng quay, đua vịt, máy xèng, radar, máy gắp, hộp quà; không gọi trùng.', go: () => go('goiten'), tip: 'goiten' },
+  { n: 'Khởi động – hỏi bài cũ', ic: '🚀', hd: [1], dur: '3–5 phút', dev: 'tv', d: '29 ý tưởng mở đầu bài mới và câu hỏi bài cũ có sẵn.', go: () => go('warm'), tip: 'warm' },
+  { n: 'Trò mở đầu (ô chữ, mảnh ghép, tìm kẻ lạ)', ic: '🧩', hd: [1], dur: '3–5 phút', dev: 'tv', d: 'Trò gợi vấn đề, kích thích tò mò trước bài mới.', go: () => { S.hubKind = 'model'; S.hubModel = 'khbd'; go('hub'); }, tip: 'q' },
+  { n: 'Chia nhóm nhanh', ic: '👥', hd: [2], dur: '1 phút', dev: 'tv', d: 'Chia lớp đang dạy thành các nhóm đều nhau.', go: playTool('x2'), tip: 'x2' },
+  { n: 'Đồng hồ thảo luận', ic: '⏱️', hd: [2, 3], dur: '1–5 phút', dev: 'tv', d: 'Đồng hồ nổi chữ lớn, hết giờ có chuông.', go: () => crTimer(180), tip: 'timer' },
+  { n: 'Đo tiếng ồn', ic: '🔊', hd: [2], dur: 'suốt giờ thảo luận', dev: 'tv', d: 'Thanh đo tiếng ồn theo micro, nhắc nhỏ tiếng khi lớp ồn.', go: playTool('x9'), tip: 'x9' },
+  { n: 'Bảng chu trình STEM', ic: '🛠️', hd: [2, 4], dur: 'cả bài STEM', dev: 'tv', d: 'Tiêu chí sản phẩm, 5 bước, các lần thử nghiệm.', go: playTool('x6'), tip: 'x6' },
+  { n: 'Đồng hồ xoay trạm', ic: '🔄', hd: [2, 3], dur: '5–10 phút/trạm', dev: 'tv', d: 'Học theo góc, trạm: nhóm nào sang trạm nào.', go: playTool('x7'), tip: 'x7' },
+  { n: 'Trò chơi trắc nghiệm trình chiếu', ic: '❓', hd: [3], dur: '10–12 phút', dev: 'tv', d: '58 trò dùng chung bộ câu hỏi của bài; chiếu lên tivi, cả lớp trả lời.', go: () => { S.hubKind = 'all'; go('hub'); }, tip: 'q' },
+  { n: 'Thi đấu đồng đội', ic: '⚔️', hd: [3], dur: '10 phút', dev: 'tv', d: 'Các tổ lần lượt trả lời, máy tự cộng điểm đội.', go: playTool('m2'), tip: 'team' },
+  { n: 'Mở hộp quà bí ẩn', ic: '🎁', hd: [3, 1], dur: '3–5 phút', dev: 'tv', d: 'Mỗi hộp một bạn; bấm hộp bất kì hoặc để máy chọn.', go: () => { const g = LS.get('dh.gt', {}); g.game = 'gift'; LS.set('dh.gt', g); go('goiten'); }, tip: 'goiten' },
+  { n: 'Điểm thi đua 4 tổ', ic: '🏆', hd: [3], dur: 'cả tiết', dev: 'tv', d: '+1, +5, −1 cho từng tổ; ghim bảng điểm lên màn hình.', go: () => crDock()._open('team'), tip: 'team' },
+  { n: 'Giao bài qua đường link', ic: '🔗', hd: [4, 3], dur: 'ở nhà', dev: 'hs', d: 'Học sinh làm trên điện thoại, điểm tự về Bảng điểm.', go: () => go('library'), tip: 'share' },
+  { n: 'Đề thi, kiểm tra', ic: '📝', hd: [4], dur: '15–90 phút', dev: 'hs', d: 'Ôn thi tốt nghiệp THPT, phần trắc nghiệm đề định kì.', go: playTool('e1'), tip: 'exam' },
+  { n: 'Chấm sản phẩm theo tiêu chí (đánh giá chéo)', ic: '📋', hd: [4], dur: '5–10 phút', dev: 'hs', d: 'Các nhóm chấm nhau theo tiêu chí giáo viên đặt trước; chiếu bảng tổng hợp.', go: () => go('peer'), tip: 'peer' },
+  { n: 'Tổng kết, vinh danh', ic: '🌟', hd: [4], dur: '3 phút', dev: 'tv', d: 'Bảng điểm lớp, tổng kết chuyên cần – tiến bộ, sổ điểm TT 22.', go: () => go('scores'), tip: 'scores' },
+  { n: 'Phiếu quan sát dự giờ (NCBH)', ic: '👁️', hd: [4], dur: 'cả tiết dự', dev: 'gv', d: 'Sơ đồ chỗ ngồi, đánh dấu em tích cực / chưa tham gia / gặp khó khăn.', go: playTool('x8'), tip: 'x8' }
+];
+const CR_HD = [[0, '🔥 Tất cả công cụ'], [1, '🚀 HĐ1: Mở đầu & hỏi bài cũ (3–5 phút)'], [2, '🧠 HĐ2: Hình thành kiến thức (15–20 phút)'], [3, '⚡ HĐ3: Luyện tập & thi đua (10–12 phút)'], [4, '🎯 HĐ4: Vận dụng & dự giờ']];
+const CR_DEV = { tv: '🖥 Chỉ cần tivi/máy chiếu', hs: '💻📱 Phòng máy / điện thoại HS', gv: '📱 Máy của người dự giờ' };
+function crFlowCard() {
+  let hd = LS.get('dh.hdTab', 0);
+  const grid = h('div', { class: 'crflow' }), tabs = h('div', { class: 'crhd' });
+  const draw = () => {
+    tabs.innerHTML = ''; CR_HD.forEach(([k, t]) => tabs.append(h('button', { type: 'button', 'aria-pressed': hd === k, onclick: () => { hd = k; LS.set('dh.hdTab', k); draw(); } }, t)));
+    grid.innerHTML = ''; CR_TOOLS.filter(x => !hd || x.hd.includes(hd)).forEach(x => grid.append(h('div', { class: 'crtool' },
+      h('button', { type: 'button', class: 'crt-main', onclick: x.go }, h('span', { class: 'crt-ic' }, x.ic), h('b', null, x.n), h('small', null, x.d)),
+      h('div', { class: 'crt-badges' }, h('span', null, '⏱ ' + x.dur), h('span', null, CR_DEV[x.dev]), h('button', { type: 'button', class: 'crt-tip', onclick: () => crTip(x.tip, x.n) }, '💡 Cách dùng')))));
+  };
+  draw();
+  return h('div', { class: 'card', style: { display: 'grid', gap: '12px' } },
+    h('div', { class: 'row' }, h('h2', { class: 'grow', style: { margin: 0 } }, 'Công cụ theo tiến trình tiết học'), h('span', { class: 'small muted' }, '4 hoạt động theo CV 5512/BGDĐT, CV 1654 và CV 3512 của Sở GD&ĐT Nghệ An')),
+    tabs, grid);
+}
+
+/* ---------- 5. Kịch bản sư phạm 30 giây ---------- */
+const CR_TIPS = {
+  q: ['Chiếu câu hỏi, cho cả lớp suy nghĩ 15–30 giây; các tổ ghi đáp án lên bảng con hoặc giơ thẻ A, B, C, D.', 'Bấm đáp án đa số chọn, hoặc bấm ⚡ → 🎲 gọi 1 bạn trả lời rồi bấm theo ý bạn đó. Tổ đúng: ⚡ → 🏆 cộng điểm.', 'Bạn trả lời sai: mời một bạn khác nhận xét "vì sao chưa đúng". Sát giờ: bấm Tạm dừng, chốt kiến thức, các câu còn lại giao về nhà qua link.'],
+  team: ['Chia lớp thành 4 tổ (hoặc dùng "Chia nhóm nhanh"), nêu luật: mỗi tổ cử 1 bạn trả lời, cả tổ được góp ý 10 giây.', 'Bấm theo lượt tổ trên màn hình; máy tự cộng điểm đội. Có thể bấm ⚡ → 🏆 ghim điểm 4 tổ lên màn hình.', 'Tổ trả lời sai: tổ khác được quyền cướp điểm nếu giải thích được. Sát giờ: dừng ở câu đang chơi, vinh danh tổ dẫn đầu bằng 👏.'],
+  goiten: ['Chiếu câu hỏi bài cũ trước, cho cả lớp nghĩ 15 giây – AI CŨNG có thể được gọi.', 'Bấm GỌI TÊN (hoặc PageDown trên bút trình chiếu). Bạn được gọi lên bảng; bấm ✅ Xác nhận để không gọi trùng.', 'Bạn chưa thuộc bài: bấm 🙈 Bỏ qua, mời bạn bên cạnh bổ sung rồi gọi lại bạn đó cuối giờ. Trả lời tốt: 👏 hoặc ⭐.'],
+  warm: ['Chọn một ý tưởng khởi động hợp với bài; chiếu nhiệm vụ, nói rõ thời gian 3–5 phút.', 'Bấm đồng hồ, cho học sinh làm; hết giờ gọi 2–3 bạn chia sẻ (🎲).', 'Từ câu trả lời của học sinh, nêu "khoảng trống" kiến thức để dẫn vào bài mới. Quá giờ: chốt bằng một câu hỏi mở.'],
+  x2: ['Nói rõ nhiệm vụ nhóm và sản phẩm cần nộp trước khi chia.', 'Bấm CHIA NHÓM, chiếu danh sách; giao vai: nhóm trưởng, thư kí, báo cáo viên.', 'Nhóm lệch trình độ: đổi 1–2 bạn ngay trên lớp. Nhóm ồn: bật "Đo tiếng ồn".'],
+  timer: ['Giao nhiệm vụ, nói thời gian trước khi bấm.', 'Bấm ⚡ → ⏱️ chọn 1, 3 hoặc 5 phút; đồng hồ nổi trên mọi màn hình, hết giờ có chuông.', 'Nhóm chưa xong: bấm +30s một lần duy nhất, sau đó mời báo cáo phần đã làm được.'],
+  x9: ['Thống nhất với lớp: thanh xanh là được, thanh đỏ là quá ồn.', 'Bật đo tiếng ồn trong lúc thảo luận; chỉnh mức "ồn" theo phòng học.', 'Thanh đỏ lâu: bấm 🔔 chuông tập trung hoặc phím B màn hình chờ, nhắc ngắn rồi cho tiếp tục.'],
+  x6: ['Công bố tiêu chí sản phẩm trước khi học sinh làm (theo TT 22: tiêu chí phải có trước).', 'Mỗi bước ghi nhanh ý của lớp vào cột tương ứng; mỗi lần thử nghiệm ghi kết quả và điều chỉnh.', 'Nhóm chậm: cho xem mẫu của nhóm khác. Hết giờ: chụp màn hình bảng làm minh chứng, buổi sau làm tiếp.'],
+  x7: ['Chuẩn bị nhiệm vụ cho từng trạm, nói luật xoay trạm và tín hiệu chuông.', 'Bấm Bắt đầu; hết giờ có chuông, bấm "Sang trạm tiếp" để các nhóm chuyển theo bảng.', 'Trạm khó làm chậm: tăng phút cho lượt sau. Cuối giờ mỗi nhóm báo cáo trạm cuối.'],
+  x8: ['Trước giờ dự: chọn lớp, đặt số hàng, số cột theo sơ đồ chỗ ngồi.', 'Trong giờ: chạm vào chỗ ngồi để đánh dấu ✋ tích cực, 💤 chưa tham gia, ❓ gặp khó khăn; gõ ghi chú khi cần.', 'Sau giờ: bấm "Sao chép biên bản", dán vào hồ sơ sinh hoạt chuyên môn; bàn về học sinh, không xếp loại giáo viên.'],
+  share: ['Chọn bài, bấm Giao bài, chọn chế độ Luyện tập hoặc Kiểm tra.', 'Gửi đường link hoặc mã QR vào nhóm Zalo lớp; học sinh chọn lớp, tên rồi làm.', 'Học sinh chưa làm: xem mục "Học sinh chưa làm" ở Bảng điểm để nhắc. Điểm tự về, không phải nhập tay.'],
+  exam: ['Chọn cấu trúc (ôn thi hoặc đề định kì), số câu và thời gian; nhắc học sinh quy chế.', 'Học sinh làm trên máy/điện thoại qua link, hoặc chiếu từng câu lên tivi cho cả lớp làm vào giấy.', 'Sau bài: xem các câu nhiều em sai ở Bảng điểm để chữa ngay trên lớp.'],
+  peer: ['Đặt tiêu chí chấm trước khi các nhóm làm sản phẩm, chiếu tiêu chí cho cả lớp.', 'Các nhóm báo cáo xong thì quét mã chấm nhóm bạn trên điện thoại; bảng tổng hợp tự cập nhật.', 'Chênh lệch lớn giữa các nhóm chấm: mời nhóm chấm thấp nêu lí do, giáo viên chốt.'],
+  scores: ['Mở Bảng điểm, chọn lớp đang dạy.', 'Chiếu bảng tổng kết hoặc điểm 4 tổ; đọc tên tổ, bạn tiến bộ để vinh danh (👏 trên thanh ⚡).', 'Không so sánh, xếp hạng từng học sinh trước lớp (TT 22 Điều 4); khen tiến bộ thay vì chê điểm thấp.']
+};
+CR_TIPS.pairs = CR_TIPS.words = CR_TIPS.seq = CR_TIPS.groups = CR_TIPS.tf = CR_TIPS.cloze = CR_TIPS.q;
+CR_TIPS.tool = CR_TIPS.timer; CR_TIPS.x1 = CR_TIPS.goiten; CR_TIPS.x3 = CR_TIPS.team; CR_TIPS.x4 = CR_TIPS.x5 = CR_TIPS.q;
+function crTip(key, title) {
+  const t = CR_TIPS[key] || CR_TIPS.q;
+  crModal('💡 Cách dùng hiệu quả' + (title ? ' – ' + title : ''), h('div', { class: 'crtipbox' }, [['1', 'Giao việc', t[0]], ['2', 'Tương tác trên app', t[1]], ['3', 'Xử lý tình huống', t[2]]].map(([n, a, b]) => h('div', { class: 'crtip' }, h('span', { class: 'qn' }, n), h('div', null, h('b', null, a), h('div', null, b))))));
+}
+// Cẩm nang 1 phút – in được 1 trang A4
+function crGuide() {
+  const step = (n, t, items) => h('div', { class: 'crg-step' }, h('div', { class: 'crg-n' }, n), h('div', null, h('h3', null, t), h('ul', null, items.map(x => h('li', null, x)))));
+  const sheet = h('div', { class: 'crguide' },
+    h('h2', null, '3 bước dùng app không bao giờ "cháy giáo án"'),
+    h('div', { class: 'small muted' }, 'Kênh Giáo Viên Smart Learning Games · dùng được ở phòng học chỉ có tivi/máy chiếu'),
+    step('1', 'Đầu tiết – chọn lớp 1 lần', ['Bấm ô 🏫 "Lớp đang dạy" ở đầu trang, chọn lớp. Mọi trò gọi tên, chia nhóm, sổ điểm tự nạp danh sách.', 'Dạy thay: chọn "+ Thêm lớp tạm", dán danh sách.']),
+    step('2', 'Trong tiết – mỗi hoạt động một công cụ', ['Trang chủ → "Công cụ theo tiến trình tiết học": HĐ1 Mở đầu · HĐ2 Hình thành kiến thức · HĐ3 Luyện tập · HĐ4 Vận dụng.', 'Nút ⚡ nổi ở góc: bấm giờ, gọi 1 bạn, chuông, vỗ tay, điểm 4 tổ, mã QR.', 'Bút trình chiếu: PageDown = làm tiếp · PageUp = quay lại · B hoặc dấu chấm = màn hình chờ · M = tắt tiếng · F = toàn màn hình.']),
+    step('3', 'Cuối tiết – chốt và giao bài', ['Vinh danh tổ bằng 👏, chốt kiến thức.', 'Giao bài qua link cho học sinh làm ở nhà; điểm tự về Bảng điểm và Sổ điểm TT 22.']),
+    h('div', { class: 'crg-foot' }, 'Không có máy cho học sinh? Chiếu câu hỏi chữ to, 4 tổ giơ bảng hoặc trả lời miệng, giáo viên bấm đáp án và cộng điểm tổ trên màn hình.'));
+  crModal('📖 Hướng dẫn nhanh 1 phút', h('div', { style: { display: 'grid', gap: '12px' } }, sheet, h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => { document.body.classList.add('print-guide'); const done = () => { document.body.classList.remove('print-guide'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500); } }, '🖨 In 1 trang A4'), h('span', { class: 'small muted' }, 'In dán ở bàn máy tính các lớp, hoặc chụp màn hình gửi nhóm Zalo trường.'))));
+}
+
+/* ---------- 6. Công cụ đo tiếng ồn ---------- */
+defGame({ id: 'x9', kind: 'tool', name: 'Đo tiếng ồn', ab: 'ĐO', min: 0, desc: 'Thanh đo tiếng ồn của lớp qua micro: xanh là được, đỏ là quá ồn; tự nhắc nhỏ tiếng.', how: 'Bấm Bật micro (trình duyệt sẽ hỏi quyền dùng micro). Kéo thanh "Mức ồn" cho hợp phòng học. Âm thanh chỉ được đo trên máy, không ghi âm, không gửi đi đâu.',
+  play(c) {
+    c.noClock = true; let lim = LS.get('dh.noiseLim', 55), stream = null, loud = 0, last = 0;
+    const bar = h('i'), meter = h('div', { class: 'nmeter' }, bar), face = h('div', { class: 'nface' }, '🙂'), msg = h('div', { class: 'nmsg' }, 'Bấm "Bật micro" để bắt đầu đo.');
+    const limIn = h('input', { type: 'range', min: 20, max: 90, value: lim, oninput: e => { lim = +e.target.value; LS.set('dh.noiseLim', lim); } });
+    const start = async () => {
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { msg.textContent = 'Chưa dùng được micro (máy không có micro hoặc chưa cho phép).'; return; }
+      c._clean.push(() => stream && stream.getTracks().forEach(t => t.stop()));
+      const a = acx(), src = a.createMediaStreamSource(stream), an = a.createAnalyser(); an.fftSize = 1024; src.connect(an); const buf = new Float32Array(an.fftSize);
+      msg.textContent = 'Đang đo…';
+      c.loop(dt => {
+        an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; const db = clamp(Math.round(20 * Math.log10(Math.sqrt(s / buf.length) + 1e-6) + 100), 0, 100);
+        bar.style.width = db + '%'; const r = db / lim; bar.style.background = r < .8 ? '#43A047' : r < 1 ? '#FDD835' : '#E53935';
+        face.textContent = r < .8 ? '🙂' : r < 1 ? '😐' : '🤫'; loud = r >= 1 ? loud + dt : 0;
+        if (loud > 1.5 && Date.now() - last > 6000) { last = Date.now(); msg.textContent = '🤫 Lớp mình nhỏ tiếng lại nhé!'; crBell(1); } else if (r < 1 && Date.now() - last > 4000) msg.textContent = r < .8 ? 'Tốt lắm – lớp đang thảo luận vừa đủ nghe.' : 'Hơi to rồi, chú ý nhé.';
+      });
+    };
+    c.arena.append(h('div', { class: 'nwrap' }, face, meter, msg, h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: 'sbtn go', onclick: e => { e.currentTarget.disabled = true; start(); } }, '🎤 Bật micro'), h('label', { class: 'row' }, 'Mức ồn', limIn))));
+  } });
+
+/* ---------- Gắn vào app ---------- */
+const __renderCR = render;
+render = function () {
+  __renderCR();
+  // ô "Lớp đang dạy" trên thanh đầu trang
+  const wrap = document.querySelector('header.top .wrap');
+  if (wrap) { wrap.querySelectorAll('.curcls').forEach(x => x.remove()); if (!studentMode()) wrap.insertBefore(crSelect(), document.getElementById('joinBtn')); }
+  // thanh công cụ nổi và sơ đồ phím: chỉ cho giáo viên
+  if (studentMode()) document.querySelectorAll('.crdock,.crkeys,.crscore').forEach(x => x.remove());
+  else { crDock(); crKeysHelp(); if (LS.get('dh.to4pin', false) && !document.querySelector('.crscore')) crScoreBar(true); }
+};
+const __vHomeCR = vHome;
+vHome = function () {
+  const v = __vHomeCR();
+  const start = v.querySelector('.startcard');
+  const guideBtn = h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: 'btn sun', onclick: crGuide }, '📖 Hướng dẫn nhanh 1 phút'), curClass() ? h('span', { class: 'pill ok' }, '🏫 Đang dạy ' + crLabel(curClass())) : h('span', { class: 'small muted' }, 'Mẹo: chọn "Lớp đang dạy" ở đầu trang một lần cho cả tiết.'));
+  if (start) { start.prepend(guideBtn); start.after(crFlowCard()); } else v.prepend(guideBtn, crFlowCard());
+  return v;
+};
+// Trò chơi, công cụ: nút 💡 Cách dùng hiệu quả trên thanh trò chơi
+const __runGameCR = runGame;
+runGame = function (stage, def, pack, o) {
+  __runGameCR(stage, def, pack, o);
+  if (o && o.student) return;
+  const hud = stage.querySelector('.hud .m'); if (!hud) return;
+  const key = CR_TIPS[def.id] ? def.id : def.id === 'm2' || (o && o.teams) ? 'team' : def.kind === 'exam' ? 'exam' : def.kind;
+  hud.prepend(h('button', { class: 'hb', type: 'button', title: 'Kịch bản sư phạm 30 giây', onclick: () => crTip(key, def.name) }, '💡 Cách dùng'));
+};
 
 /* ===== In phiếu bài tập giấy từ một bài đã lưu (kèm trang đáp án cho giáo viên) ===== */
 function printPack(p) {
@@ -6606,8 +6996,11 @@ defGame({ id: 'c4', kind: 'cloze', endOK: true, name: 'Tìm lỗi sai', ab: 'TL'
 function namesSource(onChange) {
   const box = h('div', { class: 'row', style: { justifyContent: 'center' } });
   const ta = h('textarea', { id: 'tool-names', placeholder: 'Hoặc dán danh sách tên, mỗi dòng một tên', style: { minHeight: '70px', maxWidth: '420px', color: 'var(--ink)' }, oninput: () => onChange(ta.value.split('\n').map(x => x.trim()).filter(Boolean)) });
-  if (S.roster) box.append(h('select', { id: 'tool-cls', style: { maxWidth: '200px', color: 'var(--ink)' }, onchange: e => { if (e.target.value) onChange(S.roster.classes[e.target.value].map(s => s.name)); } }, h('option', { value: '' }, 'Chọn lớp…'), Object.keys(S.roster.classes).sort().map(k => h('option', { value: k }, k))));
-  box.append(ta); return box;
+  // lớp đang dạy (chọn ở đầu trang) được nạp sẵn, không phải chọn lại
+  const cur = typeof curClass === 'function' ? curClass() : '';
+  const opts = (S.roster ? Object.keys(S.roster.classes).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : []).map(k => [k, k]).concat(Object.keys(LS.get('dh.tmpClasses', {})).map(k => ['tmp:' + k, k + ' (tạm)']));
+  if (opts.length) box.append(h('select', { id: 'tool-cls', style: { maxWidth: '200px', color: 'var(--ink)' }, onchange: e => { if (e.target.value) onChange(crNames(e.target.value)); } }, h('option', { value: '' }, 'Chọn lớp…'), opts.map(([v, t]) => h('option', { value: v, selected: v === cur }, t))));
+  box.append(ta); if (cur) setTimeout(() => onChange(crNames(cur)), 0); return box;
 }
 defGame({ id: 'x1', kind: 'tool', name: 'Gọi tên ngẫu nhiên', ab: 'GT', min: 0, desc: 'Quay ngẫu nhiên tên học sinh để gọi trả lời.', how: 'Chọn lớp (hoặc dán danh sách tên) rồi bấm QUAY. Có thể bật chế độ không gọi lại người đã gọi.',
   play(c) {
