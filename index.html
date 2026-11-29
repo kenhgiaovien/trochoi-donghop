@@ -373,6 +373,41 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .dgboard:fullscreen table.dgt td,.dgboard:fullscreen table.dgt th{padding:12px 14px}
 .dgboard:fullscreen h3{font-size:30px}
 .dgboard:fullscreen .small{font-size:16px}
+/* Nhóm trò theo mô hình dạy học */
+.chip.mdchip{font-weight:800;border-color:var(--plum);color:var(--plum)}
+.chip.mdchip[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:#fff}
+.mdwrap{display:grid;gap:12px}
+.mdcard{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.mdcard>summary{cursor:pointer;display:grid;gap:2px;padding:14px 16px;background:color-mix(in srgb,var(--plum) 8%,var(--card))}
+.mdcard>summary b{font-family:var(--f-display);font-size:18px}
+.mdcard>summary small{color:var(--muted)}
+.mdbody{display:grid;gap:12px;padding:12px 16px 16px}
+.mdstep{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:12px;align-items:start;padding-top:12px;border-top:1px dashed var(--line)}
+.mdlist{display:flex;flex-wrap:wrap;gap:8px}
+.mdgame,.mdlink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:6px 12px 6px 6px;font-weight:700;cursor:pointer}
+.mdgame .gico{width:30px;height:30px;font-size:12px;border-radius:8px}
+.mdgame:hover,.mdlink:hover{border-color:var(--accent)}
+.mdgame.off{opacity:.45}
+.mdlink{padding:8px 12px;color:var(--accent)}
+@media (max-width:760px){.mdstep{grid-template-columns:1fr}}
+/* Công cụ: bảng STEM, xoay trạm, quan sát NCBH */
+.stwrap{display:grid;gap:12px}
+.stcols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stcol,.stcrit,.sttry{display:grid;gap:6px;padding:10px;border-radius:12px;background:rgba(255,255,255,.07)}
+.sttxt{width:100%;color:var(--ink)}
+.sttries{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.trcell{display:grid;gap:4px;padding:14px;border-radius:14px;background:rgba(255,255,255,.1);font-size:20px;text-align:center}
+.trcell span{font-size:24px;font-weight:800;color:#FFD600}
+.trset,.trnames{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.trset input,.trnames input{width:auto;max-width:140px;color:var(--ink)}
+.qsbar input,.qsbar select{color:var(--ink)}
+.qsgrid{display:grid;gap:6px}
+.qsseat{display:grid;place-items:center;gap:0;min-height:56px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-weight:700;cursor:pointer;padding:4px}
+.qsseat.ok{background:#2E7D32}.qsseat.off{background:#616161}.qsseat.hard{background:#E65100}
+.qsseat small{font-size:16px}
+.qslog{display:grid;gap:2px}
+@media (max-width:900px){.stcols{grid-template-columns:1fr 1fr}}
 /* Đề thi 2025 */
 .exintro{max-width:760px;margin:0 auto;display:grid;gap:16px}
 .exstr{display:grid;gap:8px}.exstr>div{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.08)}
@@ -1475,6 +1510,9 @@ function vHub() {
   const grid = h('div', { class: 'gamegrid' });
   const draw = () => {
     grid.innerHTML = '';
+    // xem theo mô hình dạy học: các nhóm trò xếp theo từng hoạt động/bước của mô hình
+    grid.className = kind === 'model' ? 'mdwrap' : 'gamegrid';
+    if (kind === 'model') return drawModels(grid, p, D);
     GAMES.filter(g => kind === 'all' || g.kind === kind).forEach((g, i) => {
       const n = COUNT(D, g.kind), ok = n >= g.min;
       grid.append(h('button', { type: 'button', class: 'gcard', 'aria-disabled': !ok, title: ok ? g.desc : `Cần ít nhất ${g.min} mục ở phần "${KIND_SRC[g.kind]}"`, onclick: () => ok ? go('play', { game: g.id, pack: p.id }) : toast(`Trò này cần ít nhất ${g.min} mục ở phần "${KIND_SRC[g.kind]}". Hiện có ${n}.`) },
@@ -1483,7 +1521,8 @@ function vHub() {
     });
   };
   const chips = h('div', { class: 'chips' });
-  [['all', 'Tất cả']].concat(Object.entries(KINDS)).forEach(([k, l]) => chips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': kind === k, onclick: e => { kind = S.hubKind = k; chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === e.target)); draw(); } }, l, ' ', h('span', { style: { opacity: .6 } }, k === 'all' ? GAMES.length : GAMES.filter(g => g.kind === k).length))));
+  chips.append(h('button', { type: 'button', class: 'chip mdchip', 'aria-pressed': kind === 'model', onclick: e => { kind = S.hubKind = 'model'; chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === e.currentTarget)); draw(); } }, '📚 Theo mô hình dạy học'));
+  [['all', 'Tất cả']].concat(Object.entries(KINDS)).forEach(([k, l]) => chips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': kind === k, onclick: e => { kind = S.hubKind = k; chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === e.currentTarget)); draw(); } }, l, ' ', h('span', { style: { opacity: .6 } }, k === 'all' ? GAMES.length : GAMES.filter(g => g.kind === k).length))));
   draw();
   return h('div', { class: 'view' },
     h('div', { class: 'row' }, h('h1', { class: 'grow' }, 'Kho trò chơi'),
@@ -3054,7 +3093,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.11.29-1130';
+const BUILD = '2026.11.29-1135';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -6098,6 +6137,138 @@ function vGoiTen() {
   if (!rosterCls().length && !LS.get('dh.gt.seen', false)) { LS.set('dh.gt.seen', true); setTimeout(() => { if (root.isConnected) drawer(true); }, 400); }
   return h('div', { class: 'view gtview' }, root);
 }
+
+/* ===== Nhóm trò chơi theo mô hình dạy học =====
+   Căn cứ (chỉ ghi văn bản đã đối chiếu):
+   - KHBD 4 hoạt động: CV 5512/BGDĐT-GDTrH (2020); CV 1654/SGD&ĐT-GDTrH Nghệ An (19/8/2021, Phụ lục 3); CV 3512/SGD&ĐT-GDTrH (21/11/2025).
+   - STEM: CV 3089/BGDĐT-GDTrH (14/8/2020); CV 909/BGDĐT-GDTH (08/3/2023).
+   - Đánh giá: TT 22/2021/TT-BGDĐT; CV 23/SGD&ĐT-GDTrH (03/01/2025); QĐ 764/QĐ-BGDĐT (2024).
+   - Sinh hoạt chuyên môn theo nghiên cứu bài học: CV 5555/BGDĐT-GDTrH (08/10/2014).
+   - Học hợp tác, dự án, góc/trạm: định hướng phương pháp và đánh giá của Chương trình tổng thể (TT 32/2018/TT-BGDĐT); TT 22 Điều 6–7.
+   - Bàn tay nặn bột: CV 3535/BGDĐT-GDTrH (27/5/2013). */
+const MODELS = [
+  { id: 'khbd', name: 'Kế hoạch bài dạy 4 hoạt động', from: 'CV 5512/BGDĐT-GDTrH (2020) · CV 1654/SGD&ĐT Nghệ An (2021, Phụ lục 3) · CV 3512/SGD&ĐT Nghệ An (2025)',
+    note: 'Mỗi hoạt động gồm 4 bước: Chuyển giao nhiệm vụ → Thực hiện nhiệm vụ → Báo cáo, thảo luận → Kết luận, nhận định. CV 3512: chuẩn hóa kiến thức sau mỗi hoạt động học; Luyện tập tổ chức trên lớp, hình thức đa dạng.',
+    steps: [
+      ['I. Mở đầu / Xác định vấn đề', 'Tạo tình huống, gợi câu hỏi, kiểm tra hiểu biết ban đầu.', ['q4', 'w1', 'q15', 'g3', 's4', 't1'], ['warm', 'goiten']],
+      ['II. Hình thành kiến thức / Giải quyết vấn đề', 'Học sinh tự xử lý thông tin: ghép, phân loại, sắp xếp, điền.', ['p1', 'p5', 'g1', 's1', 's2', 'c2', 'p4'], []],
+      ['III. Luyện tập', 'Củng cố trên lớp, hình thức đa dạng, cá nhân hoặc theo đội.', ['q1', 'q6', 'q7', 'q11', 'p2', 'w3', 'w2', 't2', 'c1', 'm1', 'q12', 'm2'], []],
+      ['IV. Vận dụng (ngoài lớp học)', 'Giao bài qua đường link hoặc phiếu in; không nhất thiết cho mọi lớp, mọi học sinh.', ['m1', 'c4', 'q18', 'w9'], ['share', 'print']],
+      ['Bước "Báo cáo, thảo luận" trong mỗi hoạt động', 'Gọi học sinh trình bày, các nhóm nhận xét nhau theo tiêu chí.', ['x1', 'x2'], ['goiten', 'peer']]
+    ] },
+  { id: 'stem', name: 'Giáo dục STEM', from: 'CV 3089/BGDĐT-GDTrH (2020) · CV 909/BGDĐT-GDTH (2023, tiểu học)',
+    note: 'Bài học STEM theo quy trình thiết kế kĩ thuật. Hướng dẫn năm học 2026–2027 nhắc: không chạy theo phong trào, không nặng sản phẩm trình diễn – trò chơi chỉ hỗ trợ.',
+    steps: [
+      ['1. Xác định vấn đề', 'Đặt tình huống thực tiễn, nêu tiêu chí sản phẩm.', ['g3', 'p7', 'q4'], ['x6']],
+      ['2. Nghiên cứu kiến thức nền, đề xuất giải pháp', 'Ôn và học kiến thức cần cho giải pháp.', ['q1', 'c3', 'p5', 'p4'], []],
+      ['3. Lựa chọn giải pháp', 'So sánh ưu, nhược điểm các phương án.', ['g1', 't1'], ['x6']],
+      ['4. Chế tạo mẫu, thử nghiệm và đánh giá', 'Làm mẫu, đo đạc, ghi kết quả từng lần thử.', [], ['x6', 'x3']],
+      ['5. Chia sẻ, thảo luận, điều chỉnh', 'Trình bày sản phẩm, đánh giá theo tiêu chí đã công bố, cải tiến.', ['x1'], ['peer', 'goiten']]
+    ] },
+  { id: 'nhom', name: 'Học hợp tác – nhóm, dự án, góc/trạm', from: 'Chương trình tổng thể (TT 32/2018/TT-BGDĐT) · TT 22/2021 Điều 6–7',
+    note: 'TT 22: bài thực hành, dự án phải có hướng dẫn và tiêu chí đánh giá công bố trước khi làm. Đánh giá thường xuyên kết hợp tự đánh giá và đánh giá của bạn học.',
+    steps: [
+      ['Chia nhóm, phân vai', 'Chia nhóm ngẫu nhiên hoặc theo danh sách lớp.', ['x2'], ['goiten']],
+      ['Học theo góc / trạm', 'Mỗi trạm một nhiệm vụ hoặc một trò chơi, các nhóm xoay vòng theo giờ.', ['p2', 'g1', 's1', 'w3', 'c2'], ['x7']],
+      ['Thi đấu giữa các nhóm', 'Các đội cùng trả lời trên một màn hình.', ['m2', 'q2', 'q12', 'q17', 'q13'], ['x3']],
+      ['Đánh giá sản phẩm nhóm', 'Các nhóm chấm nhau theo tiêu chí giáo viên đặt trước.', [], ['peer']]
+    ] },
+  { id: 'kt', name: 'Kiểm tra, đánh giá', from: 'TT 22/2021/TT-BGDĐT · CV 23/SGD&ĐT Nghệ An (2025) · CV 3512/SGD&ĐT Nghệ An (2025) · QĐ 764/QĐ-BGDĐT (2024)',
+    note: 'Cấp độ tư duy Biết 40 – Hiểu 30 – Vận dụng 30. Đánh giá không so sánh học sinh với nhau (TT 22 Điều 4).',
+    steps: [
+      ['Đánh giá thường xuyên', 'Hỏi – đáp, bài tập ngắn trên lớp hoặc giao qua link.', ['q1', 't1', 't2', 'q18', 'm1'], ['share']],
+      ['Đánh giá định kì, ôn thi', 'Phần trắc nghiệm đề giữa kì, cuối kì; đề ôn thi tốt nghiệp THPT.', ['e1'], ['scores']]
+    ] },
+  { id: 'ncbh', name: 'Sinh hoạt chuyên môn theo nghiên cứu bài học', from: 'CV 5555/BGDĐT-GDTrH (2014)',
+    note: 'Người dự giờ tập trung quan sát học sinh học như thế nào (em nào chưa tham gia, gặp khó khăn ở đâu, vì sao), không đánh giá xếp loại giáo viên.',
+    steps: [
+      ['Dự giờ: quan sát học sinh', 'Đánh dấu nhanh trên sơ đồ chỗ ngồi, ghi chú theo thời gian.', [], ['x8']],
+      ['Sau giờ dự: phân tích', 'Xem câu hỏi nào nhiều em sai để bàn cách điều chỉnh.', [], ['scores']]
+    ] },
+  { id: 'btnb', name: 'Bàn tay nặn bột', from: 'CV 3535/BGDĐT-GDTrH (2013)',
+    note: 'Học sinh tự tìm tòi qua thực nghiệm; giáo viên ghi lại quan niệm ban đầu để đối chiếu với kết luận.',
+    steps: [
+      ['Tình huống xuất phát, quan niệm ban đầu', 'Học sinh dự đoán, nêu ý kiến trước khi học.', ['t1', 'p7', 'q4'], ['goiten']],
+      ['Đề xuất câu hỏi, phương án thực nghiệm', 'Phân loại câu hỏi, sắp xếp các bước làm thí nghiệm.', ['g1', 's1'], []],
+      ['Thực nghiệm, kết luận', 'So sánh kết quả với dự đoán ban đầu, chốt kiến thức.', ['t2', 'c2', 'p1'], ['x3']]
+    ] }
+];
+// Liên kết tới các phân hệ có sẵn
+const MODEL_LINKS = { warm: ['Khởi động (ý tưởng mở đầu)', () => go('warm')], goiten: ['Gọi tên ngẫu nhiên (6 trò)', () => go('goiten')], peer: ['Đánh giá chéo theo tiêu chí', () => go('peer')], share: ['Giao bài qua đường link', p => openShare(p)], print: ['In phiếu bài tập', p => printPack(p)], scores: ['Bảng điểm', () => go('scores')] };
+function drawModels(box, p, D) {
+  box.innerHTML = '';
+  const cardOf = id => { const g = gameById(id); if (!g) return null; const n = COUNT(D, g.kind), ok = n >= g.min;
+    return h('button', { type: 'button', class: 'mdgame' + (ok ? '' : ' off'), title: ok ? g.desc : 'Bài này chưa đủ nội dung cho trò này', onclick: () => ok ? go('play', { game: g.id, pack: p.id }) : toast(`Trò này cần ít nhất ${g.min} mục ở phần "${KIND_SRC[g.kind]}". Hiện có ${n}.`) }, h('span', { class: 'gico c-' + g.kind }, g.ab), g.name); };
+  MODELS.forEach(m => box.append(h('details', { class: 'mdcard', open: m.id === (S.hubModel || 'khbd') || null, ontoggle: e => { if (e.target.open) S.hubModel = m.id; } },
+    h('summary', null, h('b', null, m.name), h('small', null, m.from)),
+    h('div', { class: 'mdbody' }, h('div', { class: 'small muted' }, m.note),
+      m.steps.map(([t, d, games, links]) => h('div', { class: 'mdstep' }, h('div', null, h('b', null, t), h('div', { class: 'small muted' }, d)),
+        h('div', { class: 'mdlist' }, games.map(cardOf), links.map(k => MODEL_LINKS[k] ? h('button', { type: 'button', class: 'mdlink', onclick: () => MODEL_LINKS[k][1](p) }, '↗ ' + MODEL_LINKS[k][0]) : cardOf(k)))))))));
+}
+
+/* ---------- Công cụ mới ---------- */
+// x6: Bảng chu trình STEM – tiêu chí sản phẩm, ghi chú 5 bước, các lần thử nghiệm (lưu trên máy theo bài)
+defGame({ id: 'x6', kind: 'tool', name: 'Bảng chu trình STEM', ab: 'ST', min: 0, desc: 'Bảng 5 bước của bài học STEM: tiêu chí sản phẩm, ý tưởng, các lần thử nghiệm và điều chỉnh.', how: 'Ghi tiêu chí sản phẩm trước khi làm; mỗi bước gõ ghi chú; thêm từng lần thử nghiệm và điều chỉnh. Dữ liệu lưu trên máy này theo từng bài.',
+  play(c) {
+    c.noClock = true; const key = 'dh.stem.' + c.pack.id, B = Object.assign({ crit: '', notes: ['', '', '', '', ''], tries: [] }, LS.get(key, {})), keep = () => LS.set(key, B);
+    const STEPS = ['1. Xác định vấn đề', '2. Kiến thức nền, đề xuất giải pháp', '3. Lựa chọn giải pháp', '4. Chế tạo, thử nghiệm', '5. Chia sẻ, điều chỉnh'];
+    const ta = (v, ph, on, rows = 4) => { const t = h('textarea', { rows, placeholder: ph, class: 'sttxt', oninput: e => { on(e.target.value); keep(); } }); t.value = v; return t; };
+    const tries = h('div', { class: 'sttries' });
+    const drawT = () => { tries.innerHTML = ''; B.tries.forEach((t, i) => tries.append(h('div', { class: 'sttry' }, h('b', null, 'Lần ' + (i + 1)), ta(t.r, 'Kết quả đo, quan sát', v => t.r = v, 2), ta(t.a, 'Điều chỉnh cho lần sau', v => t.a = v, 2), h('button', { class: 'sbtn', onclick: () => { B.tries.splice(i, 1); keep(); drawT(); } }, 'Xóa')))); };
+    drawT();
+    c.arena.append(h('div', { class: 'stwrap' },
+      h('div', { class: 'stcrit' }, h('b', null, '★ Tiêu chí sản phẩm (công bố trước khi làm)'), ta(B.crit, 'VD: Cầu chịu được 500 g · dài 30 cm · dùng tối đa 20 que', v => B.crit = v, 3)),
+      h('div', { class: 'stcols' }, STEPS.map((s, i) => h('div', { class: 'stcol' }, h('b', null, s), ta(B.notes[i], 'Ghi chú của lớp…', v => B.notes[i] = v, 6)))),
+      h('div', { class: 'row' }, h('b', null, 'Các lần thử nghiệm'), h('button', { class: 'sbtn go', onclick: () => { B.tries.push({ r: '', a: '' }); keep(); drawT(); } }, '+ Thêm lần thử')), tries,
+      h('div', { class: 'row' }, h('button', { class: 'sbtn', onclick: () => { if (confirm('Xóa toàn bộ nội dung bảng STEM của bài này?')) { LS.set(key, {}); Object.assign(B, { crit: '', notes: ['', '', '', '', ''], tries: [] }); c.arena.innerHTML = ''; this.play(c); } } }, 'Làm bảng mới'))));
+  } });
+// x7: Đồng hồ xoay trạm – các nhóm luân phiên qua các trạm theo giờ
+defGame({ id: 'x7', kind: 'tool', name: 'Đồng hồ xoay trạm', ab: 'XT', min: 0, desc: 'Dạy học theo góc/trạm: đặt số trạm, số phút mỗi trạm; hết giờ chuông báo và hiện nhóm nào sang trạm nào.', how: 'Đặt số nhóm, số trạm, số phút và tên trạm rồi bấm Bắt đầu. Hết giờ app báo chuông, bấm "Sang trạm tiếp" để các nhóm chuyển.',
+  play(c) {
+    c.noClock = true; const K = Object.assign({ n: 4, min: 7, names: ['Trạm 1', 'Trạm 2', 'Trạm 3', 'Trạm 4', 'Trạm 5', 'Trạm 6'] }, LS.get('dh.tram', {})), keep = () => LS.set('dh.tram', K);
+    let round = 0, left = K.min * 60, run = false;
+    const clk = h('div', { class: 'big', style: { textAlign: 'center', fontSize: 'clamp(54px,10vw,120px)' } }), board = h('div', { class: 'trboard' }), lab = h('div', { style: { textAlign: 'center', fontWeight: 800, fontSize: '22px' } });
+    const draw = () => { clk.textContent = fmtTime(left); clk.style.color = left <= 30 ? '#FF5252' : ''; lab.textContent = 'Lượt ' + (round + 1) + '/' + K.n; board.innerHTML = '';
+      for (let g = 0; g < K.n; g++) board.append(h('div', { class: 'trcell' }, h('b', null, 'Nhóm ' + (g + 1)), h('span', null, '→ ' + (K.names[(g + round) % K.n] || 'Trạm ' + ((g + round) % K.n + 1))))); };
+    c.every(1000, () => { if (!run || left <= 0) return; left--; if (left <= 5 && left > 0) sfx('tick'); if (!left) { run = false; sfx('timeup'); toast(round + 1 < K.n ? 'Hết giờ! Các nhóm chuẩn bị sang trạm tiếp.' : 'Hoàn thành tất cả các trạm!', 4000); } draw(); });
+    const setup = h('div', { class: 'trset' },
+      h('label', null, 'Số nhóm = số trạm ', h('input', { type: 'number', min: 2, max: 6, value: K.n, oninput: e => { K.n = clamp(+e.target.value || 2, 2, 6); keep(); names(); round = 0; draw(); } })),
+      h('label', null, 'Phút mỗi trạm ', h('input', { type: 'number', min: 1, max: 45, value: K.min, oninput: e => { K.min = clamp(+e.target.value || 1, 1, 45); keep(); if (!run) { left = K.min * 60; draw(); } } })));
+    const nameBox = h('div', { class: 'trnames' }), names = () => { nameBox.innerHTML = ''; for (let i = 0; i < K.n; i++) nameBox.append(h('input', { type: 'text', value: K.names[i] || 'Trạm ' + (i + 1), oninput: e => { K.names[i] = e.target.value; keep(); draw(); } })); };
+    names(); draw();
+    c.arena.append(lab, clk, h('div', { class: 'row', style: { justifyContent: 'center' } },
+      h('button', { class: 'sbtn go', onclick: () => { if (left <= 0) left = K.min * 60; run = true; sfx('start'); } }, '▶ Bắt đầu'), h('button', { class: 'sbtn', onclick: () => run = false }, 'Tạm dừng'),
+      h('button', { class: 'sbtn', onclick: () => { round = (round + 1) % K.n; left = K.min * 60; run = true; sfx('whoosh' in SND ? 'whoosh' : 'pop'); draw(); } }, 'Sang trạm tiếp ⟳'), h('button', { class: 'sbtn', onclick: () => { round = 0; left = K.min * 60; run = false; draw(); } }, 'Làm lại')),
+      board, h('details', { class: 'trdet' }, h('summary', null, 'Cài đặt trạm'), setup, nameBox));
+  } });
+// x8: Phiếu quan sát học sinh – dự giờ theo nghiên cứu bài học (dữ liệu chỉ lưu trên máy người dự giờ)
+defGame({ id: 'x8', kind: 'tool', name: 'Phiếu quan sát học sinh (NCBH)', ab: 'QS', min: 0, desc: 'Dự giờ theo nghiên cứu bài học: sơ đồ chỗ ngồi, chạm vào chỗ để đánh dấu em tích cực, chưa tham gia, gặp khó khăn; ghi chú theo thời gian.', how: 'Chọn lớp (hoặc đặt số hàng, số cột), chạm vào từng chỗ ngồi để đổi dấu, gõ ghi chú khi cần. Cuối giờ bấm "Sao chép biên bản" để dán vào hồ sơ sinh hoạt chuyên môn.',
+  play(c) {
+    c.noClock = true; const day = new Date().toISOString().slice(0, 10);
+    const cls = S.roster && S.roster.classes ? Object.keys(S.roster.classes).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
+    const O = Object.assign({ cls: (c.pack.classes || [])[0] || cls[0] || '', rows: 5, cols: 8, marks: {}, log: [] }, LS.get('dh.ncbh.' + day, {})), keep = () => LS.set('dh.ncbh.' + day, O);
+    const MK = [['', '·'], ['ok', '✋ tích cực'], ['off', '💤 chưa tham gia'], ['hard', '❓ gặp khó khăn']];
+    const names = () => O.cls && S.roster && S.roster.classes[O.cls] ? S.roster.classes[O.cls].map(s => typeof s === 'string' ? s : s.name) : [];
+    const grid = h('div', { class: 'qsgrid' }), logBox = h('div', { class: 'qslog' }), t0 = Date.now();
+    const stamp = () => { const m = Math.floor((Date.now() - t0) / 60000); return 'phút ' + m; };
+    const draw = () => {
+      const L = names(), n = O.rows * O.cols; grid.style.gridTemplateColumns = 'repeat(' + O.cols + ',1fr)'; grid.innerHTML = '';
+      for (let i = 0; i < n; i++) { const who = L[i] || 'Chỗ ' + (i + 1), mk = O.marks[i] || ''; grid.append(h('button', { type: 'button', class: 'qsseat ' + mk, title: who, onclick: () => { const k = (MK.findIndex(x => x[0] === mk) + 1) % MK.length; O.marks[i] = MK[k][0]; if (MK[k][0]) O.log.push(stamp() + ' · ' + who + ': ' + MK[k][1]); keep(); draw(); } }, h('span', null, L[i] ? gtGiven(L[i]) : String(i + 1)), mk ? h('small', null, MK.find(x => x[0] === mk)[1].split(' ')[0]) : null)); }
+      const cnt = k => Object.values(O.marks).filter(x => x === k).length;
+      logBox.innerHTML = ''; logBox.append(h('div', { class: 'small' }, '✋ ' + cnt('ok') + ' · 💤 ' + cnt('off') + ' · ❓ ' + cnt('hard')), ...O.log.slice(-8).reverse().map(t => h('div', { class: 'small' }, t)));
+    };
+    const note = h('input', { type: 'text', placeholder: 'Ghi chú nhanh (VD: nhóm 3 tranh luận sôi nổi ở câu 2) rồi nhấn Enter', onkeydown: e => { if (e.key === 'Enter' && e.target.value.trim()) { O.log.push(stamp() + ' · ' + e.target.value.trim()); e.target.value = ''; keep(); draw(); } } });
+    const copyRep = () => { const L = names(), list = k => Object.entries(O.marks).filter(([, v]) => v === k).map(([i]) => L[i] || 'Chỗ ' + (+i + 1)).join(', ') || '(không)';
+      copyText('BIÊN BẢN QUAN SÁT HỌC SINH – ' + day + (O.cls ? ' – Lớp ' + O.cls : '') + '\nBài: ' + (c.pack.title || c.pack.lesson || '') + '\n✋ Tích cực: ' + list('ok') + '\n💤 Chưa tham gia: ' + list('off') + '\n❓ Gặp khó khăn: ' + list('hard') + '\nGhi chép:\n' + O.log.join('\n')); };
+    c.arena.append(h('div', { class: 'row qsbar' },
+      cls.length ? h('select', { style: { maxWidth: '160px' }, onchange: e => { O.cls = e.target.value; O.marks = {}; const n = names().length; if (n) { O.cols = Math.min(10, Math.ceil(Math.sqrt(n * 1.6))); O.rows = Math.ceil(n / O.cols); } keep(); draw(); } }, h('option', { value: '' }, '— Không theo danh sách —'), cls.map(x => h('option', { value: x, selected: O.cls === x }, 'Lớp ' + x))) : null,
+      h('label', null, 'Hàng ', h('input', { type: 'number', min: 1, max: 10, value: O.rows, style: { width: '60px' }, oninput: e => { O.rows = clamp(+e.target.value || 1, 1, 10); keep(); draw(); } })),
+      h('label', null, 'Cột ', h('input', { type: 'number', min: 1, max: 12, value: O.cols, style: { width: '60px' }, oninput: e => { O.cols = clamp(+e.target.value || 1, 1, 12); keep(); draw(); } })),
+      h('button', { class: 'sbtn go', onclick: copyRep }, 'Sao chép biên bản'), h('button', { class: 'sbtn', onclick: () => { if (confirm('Xóa dấu và ghi chép hôm nay?')) { O.marks = {}; O.log = []; keep(); draw(); } } }, 'Xóa')),
+      h('div', { class: 'small', style: { opacity: .8 } }, 'Chạm vào chỗ ngồi để đổi: · → ✋ tích cực → 💤 chưa tham gia → ❓ gặp khó khăn. Dữ liệu chỉ lưu trên máy này.'),
+      grid, note, logBox);
+    draw();
+  } });
 
 /* ===== In phiếu bài tập giấy từ một bài đã lưu (kèm trang đáp án cho giáo viên) ===== */
 function printPack(p) {
