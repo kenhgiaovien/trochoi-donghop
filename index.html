@@ -515,8 +515,8 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 @media (max-width:760px){.exbody{grid-template-columns:1fr}.exnav{position:static}.exdsr{grid-template-columns:auto 1fr}.exdsb{grid-column:1 / -1;justify-content:flex-end}}
 /* Hỏi bài cũ – Gọi tên ngẫu nhiên (màn chiếu 16:9) */
 .gtview{gap:0}
-.gt{position:relative;display:flex;flex-direction:column;height:calc(100dvh - 150px);min-height:540px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#0D1B4C,#1A237E 55%,#311B92);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.gt:fullscreen{height:100dvh;border-radius:0}
+.gt{position:relative;display:flex;flex-direction:column;height:calc(100vh - var(--gth,0px) - 16px);height:calc(100dvh - var(--gth,0px) - 16px);min-height:400px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#0D1B4C,#1A237E 55%,#311B92);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.gt:fullscreen{height:100vh;height:100dvh;border-radius:0}
 .gtbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.28)}
 .gtttl{font-family:var(--f-display);font-size:18px;letter-spacing:.04em;color:#FFD600;white-space:nowrap}
 .gtsp{flex:1}
@@ -532,7 +532,8 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .gtlist:hover{background:#FFF59D}
 .gtsec{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .gtrow{display:grid;gap:4px}
-.gtstage{position:relative;flex:1;min-height:0;overflow:hidden}
+.gtstage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:pointer}
+.gt.busy .gtstage{cursor:default}
 .gtcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gtfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
 .gtres .gtcard{position:relative;z-index:32}
@@ -577,7 +578,7 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .gtbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .gtb{border:0;border-radius:12px;padding:11px 18px;font-size:clamp(15px,1.4vw,19px);font-weight:800;cursor:pointer;background:#E8EAF6;color:#1A237E}
 .gtb:hover{filter:brightness(.95)}
-.gtb.ok{background:#2E7D32;color:#fff}.gtb.go{background:#1565C0;color:#fff}.gtb.clap{background:#FFE082;color:#5D4037}.gtb.star{background:#FF8F00;color:#fff}
+.gtb.ok{background:#2E7D32;color:#fff}.gtb.lib{background:#FFD600;color:#1A1A1A}.gtb.go{background:#1565C0;color:#fff}.gtb.clap{background:#FFE082;color:#5D4037}.gtb.star{background:#FF8F00;color:#fff}
 .gtdrawer{position:absolute;top:0;right:0;bottom:0;z-index:35;width:min(460px,92%);display:flex;flex-direction:column;background:var(--card);color:var(--ink);box-shadow:-10px 0 30px rgba(0,0,0,.35);animation:gtslide .25s ease}
 @keyframes gtslide{from{transform:translateX(100%)}}
 .gtdhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -590,7 +591,7 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .gtpill{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:99px;background:var(--soft);font-size:13.5px}
 .gtpill button{border:0;background:var(--card);border-radius:50%;width:24px;height:24px;cursor:pointer;color:var(--accent);font-weight:800}
 .gtform{display:grid;gap:8px}
-.gtgamebtn{border:0;background:#FFD600;color:#1A1A1A;font-weight:900;font-size:14px;height:38px;padding:0 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.gtgamebtn{border:0;background:#FFD600;color:#1A1A1A;font-weight:900;font-size:16px;height:42px;padding:0 16px;border-radius:12px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #C79100}
 .gtgamebtn:hover{background:#FFE57F}
 .gt.busy .gtgamebtn,.gt.busy .gtfavs{opacity:.55}
 .gtfavs{display:flex;gap:4px;flex-wrap:wrap}
@@ -3309,7 +3310,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.12.03-1807';
+const BUILD = '2026.12.03-1829';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -5943,7 +5944,9 @@ NAV.splice(2, 0, ['goiten', 'Gọi tên']);
 // Danh sách mẫu để chạy thử ngay lần đầu (tên giả)
 const GT_SAMPLE = ['Lê Hoài An', 'Doãn Gia Bảo', 'Trịnh Minh Châu', 'Đoàn Quốc Cường', 'Vi Thùy Dương', 'Mạc Tiến Đạt', 'Lục Hải Đăng', 'Kiều Ngọc Giang', 'Thái Bảo Hân', 'Tạ Gia Huy', 'Ông Thanh Hương', 'Lã Minh Khang', 'Cù Đăng Khoa', 'Âu Ngọc Lan', 'Diệp Tùng Lâm', 'Chu Khánh Linh', 'Mã Đức Long', 'Bạch Tuyết Mai', 'Ninh Hoàng Minh', 'Giáp Thảo My', 'Khúc Bảo Nam', 'Lương Hồng Ngọc', 'Quách Thành Nhân', 'Tôn Yến Nhi', 'Hà Thiện Phong', 'Viên Kim Phượng', 'Lại Đức Quang', 'Châu Như Quỳnh', 'Hứa Minh Sơn', 'Thân Đức Tài', 'Văn Phương Thảo', 'Đàm Quang Thịnh', 'La Thu Trang', 'Từ Anh Tuấn', 'Kha Hải Yến'];
 const GT_GAMES = [['wheel', '🎡', 'Vòng quay'], ['race', '🦆', 'Đua vịt'], ['slot', '🎰', 'Máy xèng'], ['radar', '🛸', 'Radar'], ['claw', '🧸', 'Máy gắp'], ['gift', '🎁', 'Hộp quà']];
-const GT_DUR = [[3, 'Nhanh 3s'], [6, 'Chuẩn 6s'], [10, 'Kịch tính 10s']];
+const GT_DUR = [[6, 'Nhanh 6s'], [10, 'Chuẩn 10s'], [15, 'Kịch tính 15s']];
+// gọi 2–3 bạn: mỗi bạn vẫn có đủ thời gian hồi hộp (tổng = thời lượng × 1,5 hoặc × 1,8)
+const gtDurOf = (d, n) => d * (n >= 3 ? 1.8 : n === 2 ? 1.5 : 1);
 
 /* Chuẩn hóa danh sách dán vào: bỏ số thứ tự, dòng trống, cột thừa từ Excel; tên viết hoa toàn bộ thì đổi về Hoa Đầu Từ */
 function gtParse(text) {
@@ -6389,9 +6392,10 @@ const GT_ST = { ok: '✅ Đã trả lời', absent: '🙈 Vắng mặt', defer: 
 
 /* ---------- Trang Gọi tên ---------- */
 function vGoiTen() {
-  const G = Object.assign({ cur: '', own: {}, game: 'wheel', n: 1, dur: 6, norep: true, sound: true, vol: .8, lite: false, rm: 'auto', think: 0, thinkWhen: 'before', qpack: '', fav: [], recent: [] }, LS.get('dh.gt', {}));
+  const G = Object.assign({ cur: '', own: {}, game: 'wheel', n: 1, dur: 10, norep: true, sound: true, vol: .8, lite: false, rm: 'auto', think: 0, thinkWhen: 'before', qpack: '', fav: [], recent: [] }, LS.get('dh.gt', {}));
   if (!Object.keys(G.own).length) G.own = { 'Lớp mẫu': GT_SAMPLE.slice() };
   if (!GT_LIB.some(g => g.id === G.game)) G.game = 'wheel';
+  if (G.durV !== 2) { G.dur = ({ 3: 6, 6: 10, 10: 15 })[G.dur] || 10; G.durV = 2; LS.set('dh.gt', G); }   // bản trước 3/6/10 giây → 6/10/15 giây
   const save = () => LS.set('dh.gt', G);
   const rosterCls = () => S.roster && S.roster.classes ? Object.keys(S.roster.classes).filter(c => (S.roster.classes[c] || []).length).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
   const allKeys = () => [...rosterCls().map(c => 'r:' + c), ...Object.keys(G.own).map(c => 'o:' + c)];
@@ -6430,12 +6434,12 @@ function vGoiTen() {
   const root = h('div', { class: 'gt', tabindex: '-1' }), stage = h('div', { class: 'gtstage' }), status = h('span', { class: 'gtstat' });
   let game = null, gameAlive = null, busy = false, tok = 0, abortRun = null, curEsc = null;
   const goBtn = h('button', { type: 'button', class: 'gtgo', 'data-primary': '1', onclick: () => spin() }, '🎲 GỌI TÊN');
-  const E = { stage, pool, all, D: () => G.dur, n: () => G.n, direct: n => directPick(n), alive: () => !!(gameAlive && gameAlive.v && stage.isConnected), get lite() { return !!G.lite; } };
+  const E = { stage, pool, all, D: () => gtDurOf(G.dur, G.n), n: () => G.n, direct: n => directPick(n), alive: () => !!(gameAlive && gameAlive.v && stage.isConnected), get lite() { return !!G.lite; } };
 
   function upStatus() {
     const H = hist(), es = ents(), c = s => es.filter(e => stOf(e, H) === s).length;
     status.textContent = label(G.cur) + ' · còn ' + pool().length + '/' + es.length + (c('ok') ? ' · đã trả lời ' + c('ok') : '') + (c('absent') ? ' · vắng ' + c('absent') : '') + (c('defer') ? ' · hoãn ' + c('defer') : '');
-    goBtn.disabled = busy; goBtn.textContent = busy ? '⏳ ĐANG GỌI…' : '🎲 GỌI TÊN'; root.classList.toggle('busy', busy); gameBtn.textContent = (gtDef(G.game).ic || '🎮') + ' ' + gtDef(G.game).name + ' ▾';
+    goBtn.disabled = busy; goBtn.textContent = busy ? '⏳ ĐANG GỌI…' : '🎲 GỌI TÊN'; root.classList.toggle('busy', busy); gameBtn.textContent = '🎮 Đổi trò: ' + gtDef(G.game).name + ' ▾';
   }
   // Huỷ lượt đang chạy (đổi trò, đổi lớp, rời trang): không ghi gì vào lịch sử
   function cancelRun() { if (busy) GT_AUDIT.cancelled++; tok++; if (abortRun) { abortRun(); abortRun = null; } GA.stopAll(); busy = false; root.querySelectorAll('.gtthink').forEach(x => x.remove()); }
@@ -6507,6 +6511,7 @@ function vGoiTen() {
       h('div', { class: 'gtbtns' },
         h('button', { class: 'gtb ok', onclick: () => { mark(ws, sts, cls, ids); close(); mount(); } }, '✅ Xác nhận'),
         h('button', { class: 'gtb go', onclick: () => { mark(ws, sts, cls, ids); close(); mount(); setTimeout(() => { if (pool().length) spin(); }, 450); } }, '🔁 Gọi tiếp bạn khác'),
+        h('button', { class: 'gtb lib', onclick: () => { mark(ws, sts, cls, ids); close(); mount(); openLib(); } }, '🎮 Lưu và đổi trò khác'),
         h('button', { class: 'gtb skip', onclick: () => { close(); mount(); } }, '✖ Đóng, không ghi')),
       h('div', { class: 'gtbtns' },
         h('button', { class: 'gtb clap', onclick: () => { GA.applause(); gtConfetti(ov, 'paper'); } }, '👏 Vỗ tay'),
@@ -6561,7 +6566,7 @@ function vGoiTen() {
   const setBtn = h('button', { type: 'button', class: 'gtlist', title: 'Chọn lớp, tải tệp, dán danh sách, lịch sử gọi, cài đặt trình chiếu', onclick: () => drawer(true) }, '📋 Danh sách lớp');
   fillCls(); drawFav();
   root.append(h('div', { class: 'gtbar' }, h('b', { class: 'gtttl' }, 'HỎI BÀI CŨ'), clsSel, setBtn, gameBtn, rndBtn, favBox, h('span', { class: 'gtsp' }), sndBtn, fsBtn),
-    stage, h('div', { class: 'gtfoot' }, h('div', { class: 'gtfl' }, status, h('span', { class: 'small', style: { opacity: .7 } }, 'Phím cách / PageDown = Gọi tên')), goBtn, h('div', { class: 'gtfr' }, nSeg, dSeg)));
+    stage, h('div', { class: 'gtfoot' }, h('div', { class: 'gtfl' }, status, h('span', { class: 'small', style: { opacity: .7 } }, 'Bấm vào sân khấu, phím cách hoặc PageDown = Gọi tên')), goBtn, h('div', { class: 'gtfr' }, nSeg, dSeg)));
 
   // --- ngăn kéo: danh sách lớp, lịch sử, cài đặt ---
   function drawer(open) {
@@ -6617,7 +6622,7 @@ function vGoiTen() {
           h('label', { class: 'row' }, 'Thời gian suy nghĩ', h('select', { onchange: e => { G.think = +e.target.value; save(); } }, [[0, 'Tắt'], [10, '10 giây'], [15, '15 giây'], [20, '20 giây'], [30, '30 giây']].map(([v, t]) => h('option', { value: v, selected: G.think === v }, t))),
             h('select', { onchange: e => { G.thinkWhen = e.target.value; save(); } }, [['before', 'trước khi gọi tên'], ['after', 'sau khi gọi tên']].map(([v, t]) => h('option', { value: v, selected: G.thinkWhen === v }, t)))),
           h('label', { class: 'row' }, 'Câu hỏi bài cũ', h('select', { style: { maxWidth: '260px' }, onchange: e => { G.qpack = e.target.value; save(); } }, h('option', { value: '' }, '— Thầy cô tự hỏi bằng lời —'), packs.map(p => h('option', { value: p.id, selected: G.qpack === p.id }, p.title || p.lesson)))),
-          h('div', { class: 'small muted' }, 'Thời gian suy nghĩ không tính vào thời lượng hoạt cảnh 3 / 6 / 10 giây.')));
+          h('div', { class: 'small muted' }, 'Thời gian suy nghĩ không tính vào thời lượng hoạt cảnh 6 / 10 / 15 giây. Gọi 2–3 bạn thì hoạt cảnh tự kéo dài thêm để bạn nào cũng đủ hồi hộp.')));
     }
     paint();
     d.append(h('div', { class: 'gtdhead' }, h('b', null, '📋 Danh sách lớp'), h('button', { class: 'gtico', onclick: closeD }, '✕')), body);
@@ -6625,9 +6630,15 @@ function vGoiTen() {
     root.append(d);
   }
 
+  // bấm vào bất kì chỗ nào trên sân khấu = GỌI TÊN (không phải di chuột xuống nút); trừ ô hộp quà và các nút
+  stage.addEventListener('click', e => { if (busy || e.target.closest('button, a, input, select, .gtbox, .gtempty')) return; spin(); });
+  // khung gọi tên vừa khít phần màn hình dưới thanh đầu trang (thanh này dính trên cùng), vào trang thì cuộn tới đúng chỗ
+  const fitView = () => { const hd = document.querySelector('header.top'), hh = hd && /sticky|fixed/.test(getComputedStyle(hd).position) ? Math.round(hd.getBoundingClientRect().height) : 0; root.style.setProperty('--gth', hh + 'px'); root.style.scrollMarginTop = (hh + 8) + 'px'; };
+  window.addEventListener('resize', fitView);
+  setTimeout(() => { if (!root.isConnected) return; fitView(); if (!document.fullscreenElement) root.scrollIntoView({ block: 'start' }); }, 80);
   let rz = 0; const ro = new ResizeObserver(() => { if (!root.isConnected) { ro.disconnect(); cancelRun(); if (gameAlive) gameAlive.v = false; return; } clearTimeout(rz); rz = setTimeout(() => { if (!busy && game && game.refresh && (G.game === 'slot' || G.game === 'gift')) game.refresh(); }, 200); }); ro.observe(stage);
   // rời trang (đổi mục khác): huỷ lượt đang chạy, giải phóng trò
-  const leave = setInterval(() => { if (!root.isConnected) { clearInterval(leave); if (curEsc) document.removeEventListener('keydown', curEsc); if (window.GT_REOPEN && window.GT_REOPEN.cls) window.GT_REOPEN = null; cancelRun(); if (game) { try { game.destroy(); } catch (e) { } } if (gameAlive) gameAlive.v = false; } }, 500);
+  const leave = setInterval(() => { if (!root.isConnected) { clearInterval(leave); window.removeEventListener('resize', fitView); if (curEsc) document.removeEventListener('keydown', curEsc); if (window.GT_REOPEN && window.GT_REOPEN.cls) window.GT_REOPEN = null; cancelRun(); if (game) { try { game.destroy(); } catch (e) { } } if (gameAlive) gameAlive.v = false; } }, 500);
   mount();
   if (!rosterCls().length && !LS.get('dh.gt.seen', false)) { LS.set('dh.gt.seen', true); setTimeout(() => { if (root.isConnected) drawer(true); }, 400); }
   return h('div', { class: 'view gtview' }, root);
