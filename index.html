@@ -2421,7 +2421,7 @@ async function fileSniff(file) {
 function rosterNameOK(s) {
   s = String(s || '').trim();
   if (s.length < 2 || s.length > 60) return false;
-  if (/[\u0000-\u001F�<>\\/{}\[\]=|@#$%^*_~`"]/.test(s)) return false;
+  if (/[\u0000-\u001F\uFFFD<>\\/{}\[\]=|@#$%^*_~`"]/.test(s)) return false;
   if (/\.(xml|rels|bin|png|jpe?g|emf|vml)\b/i.test(s) || /^(xl|word|ppt|docprops|_rels)\b/i.test(s)) return false;
   if (/[　-鿿가-힯]/.test(s)) return false;
   const letters = (s.match(/[\p{L}\s.'\-()]/gu) || []).length;
@@ -3309,7 +3309,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.12.03-1644';
+const BUILD = '2026.12.03-1807';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
