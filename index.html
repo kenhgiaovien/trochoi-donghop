@@ -1177,7 +1177,7 @@ async function pullCloud() {
   const ids = new Set(snap.docs.map(d => d.id));
   S.lib.filter(p => !p.demo && !ids.has(p.id)).forEach(p => cloudWrite(() => cPacks().doc(p.id).set(JSON.parse(JSON.stringify(p)))));
   const r = await cDoc('roster').get();
-  if (r.exists && r.data().classes && (!S.roster || (r.data().importedAt || 0) > (S.roster.importedAt || 0))) { S.roster = JSON.parse(JSON.stringify(r.data())); LS.set('dh.roster', S.roster); changed = true; }
+  if (r.exists && r.data().classes && (!S.roster || (r.data().importedAt || 0) > (S.roster.importedAt || 0))) { S.roster = JSON.parse(JSON.stringify(r.data())); LS.set('dh.roster', S.roster); changed = true; if (typeof rosterRepair === 'function') rosterRepair(); }
   else if (S.roster && !r.exists) cloudWrite(() => cDoc('roster').set(S.roster));
   const rs = await cDoc('results').get();
   if (rs.exists && Array.isArray(rs.data().list)) { mergeResults(rs.data().list, false); changed = true; }
@@ -2498,6 +2498,37 @@ function rosterPreviewDialog(items, host, o = {}) {
   });
 }
 
+// Dọn dữ liệu đã hỏng từ trước khi có bản sửa (tên lớp/học sinh là kí tự rác như "XL/STYLES.XMLPK…").
+// Phần bị bỏ được cất vào LS 'dh.roster.loi' (giữ 10 lần gần nhất) để có thể lấy lại nếu cần.
+function rosterJunk(s) { s = String(s || ''); return /[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F<>{}\[\]=|]/.test(s) || /\.(xml|rels|bin)\b/i.test(s) || /(^|[\s/])(xl|word|ppt|docprops|_rels)\//i.test(s) || /[\u3000-\u9FFF\uAC00-\uD7AF]/.test(s); }
+function rosterRepair() {
+  const lost = { at: Date.now(), classes: {}, own: {} }; let nC = 0, nS = 0;
+  if (S.roster && S.roster.classes) {
+    Object.keys(S.roster.classes).forEach(c => {
+      const l = S.roster.classes[c] || [];
+      if (rosterJunk(c) || c.length > 24) { lost.classes[c] = l; delete S.roster.classes[c]; nC++; return; }
+      const good = l.filter(x => !rosterJunk(typeof x === 'string' ? x : x && x.name));
+      if (good.length < l.length) { lost.classes[c] = l.filter(x => !good.includes(x)); nS += l.length - good.length; if (good.length) S.roster.classes[c] = good; else { delete S.roster.classes[c]; nC++; } }
+    });
+  }
+  const G = LS.get('dh.gt', null);
+  if (G && G.own) {
+    Object.keys(G.own).forEach(k => {
+      const l = G.own[k] || [];
+      if (rosterJunk(k)) { lost.own[k] = l; delete G.own[k]; nC++; return; }
+      const good = l.filter(n => !rosterJunk(n));
+      if (good.length < l.length) { lost.own[k] = l.filter(n => rosterJunk(n)); nS += l.length - good.length; if (good.length) G.own[k] = good; else { delete G.own[k]; nC++; } }
+    });
+  }
+  if (!nC && !nS) return 0;
+  LS.set('dh.roster.loi', [lost, ...LS.get('dh.roster.loi', [])].slice(0, 10));
+  if (S.roster && S.roster.classes) saveRoster();
+  if (G) { if (G.cur && !(G.cur.startsWith('r:') ? S.roster && S.roster.classes && S.roster.classes[G.cur.slice(2)] : G.own[G.cur.slice(2)])) G.cur = ''; LS.set('dh.gt', G); }
+  setTimeout(() => toast('Đã dọn ' + (nC ? nC + ' danh sách lớp lỗi' : '') + (nC && nS ? ' và ' : '') + (nS ? nS + ' dòng tên lỗi' : '') + ' (do nhập tệp Excel ở bản cũ). Danh sách đúng được giữ nguyên.', 6000), 300);
+  return nC + nS;
+}
+setTimeout(() => { try { if (rosterRepair() && typeof render === 'function') render(); } catch (e) { console.error('[Danh sách lớp] Không dọn được dữ liệu lỗi', e); } }, 0);
+
 /* ===== core3b: màn hình Tạo nhanh, Giao bài, Học sinh, Cài đặt ===== */
 const subjectInput = (id, value, oninput) => [h('input', { type: 'text', id, list: id + '-l', value: value || '', placeholder: 'Chọn hoặc nhập môn', oninput, onchange: oninput }), h('datalist', { id: id + '-l' }, SUBJECTS.map(t => h('option', { value: t })))];
 function goHelp(id) { S.helpFocus = id; go('help'); }
@@ -3324,7 +3355,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.12.03-2049';
+const BUILD = '2026.12.04-1512';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
