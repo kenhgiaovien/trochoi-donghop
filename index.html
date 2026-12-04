@@ -633,7 +633,21 @@ table.dgt tr.tot td{border-top:2px solid var(--accent);font-size:1.12em}
 .gtcta small{font-family:var(--f-body);font-weight:600;font-size:13px;opacity:.95}
 .gtcta:hover{transform:translateY(-2px)}
 @media (max-width:1100px){.gtttl{display:none}.gtseg button{font-size:13px;padding:6px 8px}}
-@media (max-width:820px){.gt{height:auto;min-height:calc(100dvh - 130px)}.gtstage{min-height:420px}.gtfoot{flex-wrap:wrap}.gtfr{flex-basis:100%;justify-content:center}}
+.gt{flex-direction:row}
+.gtside{flex:none;width:250px;display:flex;flex-direction:column;gap:5px;padding:10px 12px;background:rgba(0,0,0,.3);overflow-y:auto;overflow-x:hidden}
+.gtsidehd{display:flex;align-items:center;gap:6px}
+.gtsidehd .gtico{width:36px;height:34px;font-size:17px}
+.gtcap2{font-size:12px;font-weight:800;opacity:.75;margin-top:3px;text-transform:uppercase;letter-spacing:.03em}
+.gtside .gtsel,.gtside .gtlist,.gtside .gtgamebtn{width:100%;max-width:none}
+.gtside .gtgamebtn{height:auto;min-height:42px;padding:8px 12px;white-space:normal;text-align:left;line-height:1.25}
+.gtrowb{display:flex;gap:6px;align-items:flex-start}
+.gtrowb .gtfavs{flex:1}
+.gtside .gtseg{display:grid;grid-template-columns:repeat(3,1fr)}
+.gtside .gtseg button{font-size:12.5px;padding:5px 2px;white-space:normal;line-height:1.15;min-width:0}
+.gtsidego{margin-top:auto;display:grid;gap:6px;padding-top:8px}
+.gtside .gtgo{width:100%;padding:14px 8px;font-size:clamp(22px,2vw,30px)}
+.gtside .gtstat{font-size:14px;line-height:1.35}
+@media (max-width:820px){.gt{flex-direction:column;height:auto;min-height:calc(100dvh - 130px)}.gtstage{min-height:420px;flex:none}.gtside{width:auto}}
 /* Thống kê người dùng */
 .tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tkt{display:grid;gap:2px;padding:12px 14px;border-radius:12px;background:var(--paper,#F0F2F5)}
@@ -3310,7 +3324,7 @@ const __exportCard0 = exportCard;
 exportCard = function (a, b) { return h('div', { style: { display: 'grid', gap: '18px' } }, cloudCard(), __exportCard0(a, b)); };
 
 /* ===== core3e (bản 4): nhiều môn, phân phối chương trình có lựa chọn, công thức toán, không nhảy màn hình, tự cập nhật ===== */
-const BUILD = '2026.12.03-1829';
+const BUILD = '2026.12.03-2049';
 
 /* ---------- Hồ sơ: một giáo viên dạy nhiều môn ---------- */
 const mySubjects = () => (S.profile.subjects && S.profile.subjects.length ? S.profile.subjects : (S.profile.subject ? [S.profile.subject] : []));
@@ -5944,7 +5958,7 @@ NAV.splice(2, 0, ['goiten', 'Gọi tên']);
 // Danh sách mẫu để chạy thử ngay lần đầu (tên giả)
 const GT_SAMPLE = ['Lê Hoài An', 'Doãn Gia Bảo', 'Trịnh Minh Châu', 'Đoàn Quốc Cường', 'Vi Thùy Dương', 'Mạc Tiến Đạt', 'Lục Hải Đăng', 'Kiều Ngọc Giang', 'Thái Bảo Hân', 'Tạ Gia Huy', 'Ông Thanh Hương', 'Lã Minh Khang', 'Cù Đăng Khoa', 'Âu Ngọc Lan', 'Diệp Tùng Lâm', 'Chu Khánh Linh', 'Mã Đức Long', 'Bạch Tuyết Mai', 'Ninh Hoàng Minh', 'Giáp Thảo My', 'Khúc Bảo Nam', 'Lương Hồng Ngọc', 'Quách Thành Nhân', 'Tôn Yến Nhi', 'Hà Thiện Phong', 'Viên Kim Phượng', 'Lại Đức Quang', 'Châu Như Quỳnh', 'Hứa Minh Sơn', 'Thân Đức Tài', 'Văn Phương Thảo', 'Đàm Quang Thịnh', 'La Thu Trang', 'Từ Anh Tuấn', 'Kha Hải Yến'];
 const GT_GAMES = [['wheel', '🎡', 'Vòng quay'], ['race', '🦆', 'Đua vịt'], ['slot', '🎰', 'Máy xèng'], ['radar', '🛸', 'Radar'], ['claw', '🧸', 'Máy gắp'], ['gift', '🎁', 'Hộp quà']];
-const GT_DUR = [[6, 'Nhanh 6s'], [10, 'Chuẩn 10s'], [15, 'Kịch tính 15s']];
+const GT_DUR = [[3, 'Nhanh 3s'], [6, 'Chuẩn 6s'], [10, 'Kịch tính 10s']];
 // gọi 2–3 bạn: mỗi bạn vẫn có đủ thời gian hồi hộp (tổng = thời lượng × 1,5 hoặc × 1,8)
 const gtDurOf = (d, n) => d * (n >= 3 ? 1.8 : n === 2 ? 1.5 : 1);
 
@@ -6392,10 +6406,12 @@ const GT_ST = { ok: '✅ Đã trả lời', absent: '🙈 Vắng mặt', defer: 
 
 /* ---------- Trang Gọi tên ---------- */
 function vGoiTen() {
-  const G = Object.assign({ cur: '', own: {}, game: 'wheel', n: 1, dur: 10, norep: true, sound: true, vol: .8, lite: false, rm: 'auto', think: 0, thinkWhen: 'before', qpack: '', fav: [], recent: [] }, LS.get('dh.gt', {}));
+  const G = Object.assign({ cur: '', own: {}, game: 'wheel', n: 1, dur: 6, norep: true, sound: true, vol: .8, lite: false, rm: 'off', think: 0, thinkWhen: 'before', qpack: '', fav: [], recent: [] }, LS.get('dh.gt', {}));
   if (!Object.keys(G.own).length) G.own = { 'Lớp mẫu': GT_SAMPLE.slice() };
   if (!GT_LIB.some(g => g.id === G.game)) G.game = 'wheel';
-  if (G.durV !== 2) { G.dur = ({ 3: 6, 6: 10, 10: 15 })[G.dur] || 10; G.durV = 2; LS.set('dh.gt', G); }   // bản trước 3/6/10 giây → 6/10/15 giây
+  // bản 2026.12.03-1829 dùng 6/10/15 giây: trả về 3/6/10 giây như bản cũ.
+  // Máy tắt hiệu ứng Windows từng làm app bỏ hoạt cảnh, hiện tên ngay: nay mặc định luôn chạy hoạt cảnh.
+  if (G.durV !== 3) { if (G.durV === 2) G.dur = ({ 6: 3, 10: 6, 15: 10 })[G.dur] || 6; if (![3, 6, 10].includes(G.dur)) G.dur = 6; if (G.rm === 'auto') G.rm = 'off'; G.durV = 3; LS.set('dh.gt', G); }
   const save = () => LS.set('dh.gt', G);
   const rosterCls = () => S.roster && S.roster.classes ? Object.keys(S.roster.classes).filter(c => (S.roster.classes[c] || []).length).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })) : [];
   const allKeys = () => [...rosterCls().map(c => 'r:' + c), ...Object.keys(G.own).map(c => 'o:' + c)];
@@ -6565,8 +6581,16 @@ function vGoiTen() {
   const fsBtn = h('button', { type: 'button', class: 'gtico', title: 'Toàn màn hình', onclick: () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else root.requestFullscreen?.().catch(() => toast('Trình duyệt không cho toàn màn hình')); } }, '⛶');
   const setBtn = h('button', { type: 'button', class: 'gtlist', title: 'Chọn lớp, tải tệp, dán danh sách, lịch sử gọi, cài đặt trình chiếu', onclick: () => drawer(true) }, '📋 Danh sách lớp');
   fillCls(); drawFav();
-  root.append(h('div', { class: 'gtbar' }, h('b', { class: 'gtttl' }, 'HỎI BÀI CŨ'), clsSel, setBtn, gameBtn, rndBtn, favBox, h('span', { class: 'gtsp' }), sndBtn, fsBtn),
-    stage, h('div', { class: 'gtfoot' }, h('div', { class: 'gtfl' }, status, h('span', { class: 'small', style: { opacity: .7 } }, 'Bấm vào sân khấu, phím cách hoặc PageDown = Gọi tên')), goBtn, h('div', { class: 'gtfr' }, nSeg, dSeg)));
+  // sân khấu bên trái, mọi nút điều khiển gom một cột bên phải (thầy duyệt 03/12)
+  const cap = t => h('div', { class: 'gtcap2' }, t);
+  root.append(stage, h('div', { class: 'gtside' },
+    h('div', { class: 'gtsidehd' }, h('b', { class: 'gtttl' }, 'HỎI BÀI CŨ'), h('span', { class: 'gtsp' }), sndBtn, fsBtn),
+    cap('Lớp'), clsSel, setBtn,
+    cap('Trò chơi'), gameBtn, h('div', { class: 'gtrowb' }, rndBtn, favBox),
+    cap('Số bạn mỗi lượt'), nSeg,
+    cap('Thời lượng'), dSeg,
+    h('div', { class: 'gtsidego' }, goBtn, status)));
+  goBtn.title = 'Bấm vào sân khấu, phím cách hoặc PageDown cũng gọi tên';
 
   // --- ngăn kéo: danh sách lớp, lịch sử, cài đặt ---
   function drawer(open) {
@@ -6617,12 +6641,12 @@ function vGoiTen() {
             : h('div', { class: 'small muted' }, 'Lớp này lấy từ trang Lớp học – sửa danh sách ở trang đó.')),
         h('section', { class: 'gtsec' }, h('b', null, '⚙ Cài đặt trình chiếu'),
           h('label', { class: 'row' }, 'Âm lượng', vol),
-          h('label', { class: 'row' }, 'Giảm chuyển động', h('select', { onchange: e => { G.rm = e.target.value; save(); } }, [['auto', 'Theo cài đặt máy'], ['on', 'Bật (không hoạt cảnh)'], ['off', 'Tắt']].map(([v, t]) => h('option', { value: v, selected: G.rm === v }, t)))),
+          h('label', { class: 'row' }, 'Giảm chuyển động', h('select', { onchange: e => { G.rm = e.target.value; save(); } }, [['off', 'Tắt (luôn chạy hoạt cảnh)'], ['on', 'Bật (không hoạt cảnh, hiện tên ngay)'], ['auto', 'Theo cài đặt máy']].map(([v, t]) => h('option', { value: v, selected: G.rm === v }, t)))),
           h('label', { class: 'gtchk' }, h('input', { type: 'checkbox', checked: G.lite || null, onchange: e => { G.lite = e.target.checked; save(); } }), ' Chế độ nhẹ cho máy yếu (ít hiệu ứng)'),
           h('label', { class: 'row' }, 'Thời gian suy nghĩ', h('select', { onchange: e => { G.think = +e.target.value; save(); } }, [[0, 'Tắt'], [10, '10 giây'], [15, '15 giây'], [20, '20 giây'], [30, '30 giây']].map(([v, t]) => h('option', { value: v, selected: G.think === v }, t))),
             h('select', { onchange: e => { G.thinkWhen = e.target.value; save(); } }, [['before', 'trước khi gọi tên'], ['after', 'sau khi gọi tên']].map(([v, t]) => h('option', { value: v, selected: G.thinkWhen === v }, t)))),
           h('label', { class: 'row' }, 'Câu hỏi bài cũ', h('select', { style: { maxWidth: '260px' }, onchange: e => { G.qpack = e.target.value; save(); } }, h('option', { value: '' }, '— Thầy cô tự hỏi bằng lời —'), packs.map(p => h('option', { value: p.id, selected: G.qpack === p.id }, p.title || p.lesson)))),
-          h('div', { class: 'small muted' }, 'Thời gian suy nghĩ không tính vào thời lượng hoạt cảnh 6 / 10 / 15 giây. Gọi 2–3 bạn thì hoạt cảnh tự kéo dài thêm để bạn nào cũng đủ hồi hộp.')));
+          h('div', { class: 'small muted' }, 'Thời gian suy nghĩ không tính vào thời lượng hoạt cảnh 3 / 6 / 10 giây. Gọi 2–3 bạn thì hoạt cảnh tự kéo dài thêm để bạn nào cũng đủ hồi hộp.')));
     }
     paint();
     d.append(h('div', { class: 'gtdhead' }, h('b', null, '📋 Danh sách lớp'), h('button', { class: 'gtico', onclick: closeD }, '✕')), body);
